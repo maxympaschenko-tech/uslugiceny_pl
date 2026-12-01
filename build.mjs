@@ -1374,7 +1374,7 @@ const releaseInfo = {
 };
 await writeFile(join(OUT, 'stan-wdrozenia.json'), JSON.stringify(releaseInfo, null, 2) + String.fromCharCode(10));
 
-const zawszeWysylaj = [...doKorzenia, '404.html', 'sitemap.xml', 'robots.txt', 'search-index.json', 'assets/style.css', 'assets/kalkulator.js', 'stan-wdrozenia.json'];
+const zawszeWysylaj = [...doKorzenia, '404.html', 'sitemap.xml', 'robots.txt', 'search-index.json', 'assets/style.css', 'assets/kalkulator.js', 'stan-wdrozenia.json', 'stan-linkow.json'];
 await writeFile('zmienione.txt', [...zmienione, ...zawszeWysylaj].join('\n') + '\n');
 
 console.log(

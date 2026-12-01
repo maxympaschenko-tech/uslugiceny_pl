@@ -46,6 +46,10 @@ ErrorDocument 404 /404.html
 
 <IfModule mod_headers.c>
   # Diagnostyka wydania nie powinna być cache'owana przez CDN.
+  <Files "stan-linkow.json">
+    Header set Cache-Control "no-store, max-age=0, must-revalidate"
+    Header set X-Robots-Tag "noindex, nofollow"
+  </Files>
   <Files "stan-wdrozenia.json">
     Header set Cache-Control "no-store, max-age=0, must-revalidate"
     Header set X-Robots-Tag "noindex, nofollow"
