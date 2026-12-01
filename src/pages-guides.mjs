@@ -1078,8 +1078,9 @@ export function poradnikPage({ p, byId, units, unitPrice, catSlug, slugify, podl
         <h2>${k.t}</h2>
         <p>${podlinkuj(k.txt)}</p>
         ${k.cena ? `<p class="krok-cena"><a href="${k.link}">${k.nazwa}</a> <b>${money(k.cena)} zł</b> za ${k.jedn}</p>` : '<p class="krok-cena">Etap bez osobnej pozycji w cenniku; koszt zależy od zakresu.</p>'}
+        ${maFoto && i === Math.min(2, kroki.length - 1) ? grafikaPoradnika(p) : ''}
       </div>
-    </li>${maFoto && i === Math.min(2, kroki.length - 1) ? grafikaPoradnika(p) : ''}`).join('')}
+    </li>`).join('')}
   </ol>
 
   ${p.wideo ? `<h2 style="margin-top:2.4rem">Film instruktażowy producenta</h2>
