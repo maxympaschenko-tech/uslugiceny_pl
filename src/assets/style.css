@@ -1161,3 +1161,28 @@ details > .board-wrap, details .board-wrap { width: 100%; }
 .home-media-latest>a{display:inline-block;border:1px solid #C9E1D7;border-radius:999px;background:#fff;padding:.43rem .72rem;color:#167579;font-weight:650}
 .home-media-latest>a:hover{background:#ECF7F2}
 .home-media-latest>a:focus-visible{outline:3px solid var(--signal-d);outline-offset:2px}
+
+/* Katalog poradników pogrupowany tematycznie i wizualne powiązania. */
+.guide-topics{display:flex;flex-wrap:wrap;gap:.55rem;margin:1.5rem 0 2.4rem}
+.guide-topics a{display:inline-flex;align-items:center;gap:.55rem;background:#F1F7F3;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:.6rem .85rem;text-decoration:none;font-size:.92rem;font-weight:700}
+.guide-topics a:hover{background:#E6F2EB;border-color:#7BA7A2}
+.guide-topics a:focus-visible{outline:3px solid var(--signal-d);outline-offset:3px}
+.guide-topics a span{display:inline-flex;align-items:center;justify-content:center;background:#D7EBE1;border-radius:50%;font-size:.75rem;color:#1B6769;min-width:1.5rem;height:1.5rem}
+.guide-topic-section{scroll-margin-top:100px;margin:2.4rem 0 3rem}
+.guide-topic-heading{display:flex;justify-content:space-between;align-items:end;gap:1rem;margin-bottom:1.2rem}
+.guide-topic-heading h2{margin:0 0 .35rem}
+.guide-topic-heading .section-note{margin:0}
+.guide-topic-back{white-space:nowrap;font-size:.85rem;font-weight:650}
+.guide-topic-cards{align-items:stretch}
+.guide-topic-cards .guide-card{height:100%}
+.guide-related{margin:2.6rem 0 1.6rem}
+.guide-related h2{margin:0 0 1rem}
+.guide-related-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.guide-related-card{border:1px solid var(--line);background:#fff;border-radius:14px;overflow:hidden;min-width:0}
+.guide-related-card .guide-card-media{border:0;border-radius:0;margin:0}
+.guide-related-copy{padding:.8rem .95rem 1rem}
+.guide-related-copy h3{font-size:1rem;line-height:1.45;margin:.32rem 0 .4rem}
+.guide-related-copy p{font-size:.85rem;line-height:1.52;color:var(--ink-soft);margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.guide-related-count{font-size:.76rem;font-weight:750;color:#19767B}
+@media(max-width:780px){.guide-related-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.guide-related-grid{grid-template-columns:minmax(0,1fr)}.guide-topic-heading{align-items:flex-start;flex-direction:column}.guide-topic-back{white-space:normal}}

@@ -6,6 +6,7 @@ import { SITE } from './config.mjs';
 import EXTRA_PORADNIKI from './data/guides-more.json' with { type: 'json' };
 import MIASTA from './data/cities.json' with { type: 'json' };
 import { photoForGuide, guideImage } from './photo-guides.mjs';
+import { GUIDE_GROUPS } from './guide-groups.mjs';
 
 const R = SITE.root;
 // Rok przy cenach odnosi się do potwierdzonej kalibracji danych,
@@ -1028,11 +1029,21 @@ export function poradnikPage({ p, byId, units, unitPrice, catSlug, slugify, podl
     .filter((x) => x.wspolne >= 2)
     .sort((a, b) => b.wspolne - a.wspolne || a.kandydat.slug.localeCompare(b.kandydat.slug, 'pl'))
     .slice(0, 3);
-  const innePoradniki = zwiazane.length
-    ? '<h2 style="margin-top:2.5rem">Powiązane poradniki</h2><ul class="factors">' +
-      zwiazane.map(({ kandydat }) => '<li><a href="' + R + 'poradnik/' + kandydat.slug + '/">' +
-        kandydat.h1 + '</a></li>').join('') + '</ul>'
-    : '';
+  // Zalecane materiały: wspólne roboty, potem wskazówki z tego samego działu.
+  const grupa = GUIDE_GROUPS.find((x) => x.slugs.includes(p.slug));
+  const polecane = [...zwiazane.map(({ kandydat }) => kandydat),
+    ...(grupa?.slugs || []).map((slug) => PORADNIKI.find((q) => q.slug === slug)).filter(Boolean)]
+    .filter((q, i, list) => q.slug !== p.slug && list.findIndex((v) => v.slug === q.slug) === i)
+    .slice(0, 3);
+  const innePoradniki = polecane.length ? `<section class="guide-related" aria-labelledby="related-guides-title">
+    <h2 id="related-guides-title">Powiązane poradniki</h2>
+    <div class="guide-related-grid">${polecane.map((q) => `<article class="guide-related-card">
+      ${grafikaPoradnika(q, true)}
+      <div class="guide-related-copy"><span class="guide-related-count">${q.kroki.length} etapów</span>
+      <h3><a href="${R}poradnik/${q.slug}/">${q.h1}</a></h3>
+      <p>${q.lede}</p></div>
+    </article>`).join('')}</div>
+  </section>` : '';
   // Nawigacja do czterech kluczowych momentów prac, bez długiego spisu treści.
   const krokiNawigacji = [...new Set([0, Math.floor((p.kroki.length - 1) / 3), Math.floor(2 * (p.kroki.length - 1) / 3), p.kroki.length - 1])];
   const szybkaNawigacja = `<nav class="guide-step-nav" aria-label="Skróty do etapów">
@@ -1134,19 +1145,35 @@ export function poradnikPage({ p, byId, units, unitPrice, catSlug, slugify, podl
 }
 
 export function poradnikiIndex(list) {
+  const bySlug = new Map(list.map((p) => [p.slug, p]));
+  const grupy = GUIDE_GROUPS.map((group) => ({ ...group,
+    poradniki: group.slugs.map((slug) => bySlug.get(slug)) }));
+  if (grupy.some((g) => g.poradniki.some((p) => !p)) ||
+      grupy.reduce((n,g) => n + g.poradniki.length, 0) !== list.length) {
+    throw new Error('Działy poradników muszą obejmować każdy artykuł dokładnie raz');
+  }
   return layout({
     title: `Poradniki remontowe ${YEAR}`,
-    description: `Poradniki remontowe krok po kroku: ${list.length} instrukcji o łazience, ścianach, podłogach, dachu, elewacji i instalacjach z cenami i kalkulatorami.`,
+    description: `Poradniki remontowe krok po kroku: ${list.length} instrukcji w ${grupy.length} działach o łazience, ścianach, podłogach, dachu, elewacji i instalacjach z cenami i kalkulatorami.`,
     path: '/poradnik/',
     breadcrumb: [{ name: 'Cennik', path: '/' }, { name: 'Poradniki' }],
     body: `
 <section><div class="wrap">
   <h1>Poradniki remontowe krok po kroku</h1>
-  <p class="lede">${list.length} szczegółowych poradników po polsku: ściany, łazienka, podłogi, dach, elewacje i instalacje. Każdy prowadzi przez kolejność prac, typowe błędy i powiązane stawki z cennika oraz kalkulatory.</p>
-  <h2 style="margin-top:1.8rem">Dostępne poradniki</h2>
-  <div class="cards">
-    ${list.map((p) => `<div class="card guide-card">${grafikaPoradnika(p, true)}<h3><a href="${R}poradnik/${p.slug}/">${p.h1}</a></h3><p>${p.lede}</p></div>`).join('')}
-  </div>
+  <p class="lede">${list.length} poradników w ${grupy.length} działach. Kolejność robót, ilustracje, wyceny i przydatne kalkulatory.</p>
+  <nav class="guide-topics" aria-label="Kategorie poradników">
+    ${grupy.map((group) => `<a href="#${group.slug}">${group.name}<span>${group.poradniki.length}</span></a>`).join('')}
+  </nav>
+  ${grupy.map((group) => `<section id="${group.slug}" class="guide-topic-section" aria-labelledby="title-${group.slug}">
+    <div class="guide-topic-heading"><div><h2 id="title-${group.slug}">${group.name}</h2>
+      <p class="section-note">${group.description}</p></div>
+      <a href="#main" class="guide-topic-back">Na początek ↑</a></div>
+    <div class="cards guide-topic-cards">${group.poradniki.map((p) => `<article class="card guide-card">
+      ${grafikaPoradnika(p, true)}
+      <span class="guide-related-count">${p.kroki.length} etapów</span>
+      <h3><a href="${R}poradnik/${p.slug}/">${p.h1}</a></h3><p>${p.lede}</p>
+    </article>`).join('')}</div>
+  </section>`).join('')}
 </div></section>`,
   });
 }

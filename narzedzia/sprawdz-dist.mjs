@@ -6,6 +6,7 @@ import cities from '../src/data/cities.json' with { type: 'json' };
 import { PORADNIKI } from '../src/pages-guides.mjs';
 import { slugify } from '../src/pages-service.mjs';
 import { guideImage } from '../src/photo-guides.mjs';
+import { GUIDE_GROUPS } from '../src/guide-groups.mjs';
 
 const root = 'dist';
 const errors = [];
@@ -28,7 +29,16 @@ html('index.html', [
   ['class="home-media-categories"', 'ilustrowanej galerii usług'],
 ]);
 html('uslugi/index.html');
-html('poradnik/index.html');
+html('poradnik/index.html', [
+  ['class="guide-topics"', 'nawigacji tematycznej'],
+  ['class="guide-topic-cards"', 'kart tematycznych'],
+]);
+const assigned = GUIDE_GROUPS.flatMap((group) => group.slugs);
+const expected = new Set(PORADNIKI.map((p) => p.slug));
+if (assigned.length !== expected.size || new Set(assigned).size !== assigned.length ||
+    assigned.some((slug) => !expected.has(slug))) {
+  errors.push('Niepełny lub powtórzony podział poradników');
+}
 
 for (const category of works.categories) {
   html('uslugi/' + category.slug + '/index.html');
@@ -37,6 +47,7 @@ for (const category of works.categories) {
 for (const guide of PORADNIKI) {
   html('poradnik/' + guide.slug + '/index.html', [
     ['/assets/media/' + guide.slug + '.svg', 'technicznej ilustracji'],
+    ['class="guide-related"', 'powiązanych poradników'],
   ]);
   exists('assets/media/' + guide.slug + '.svg');
   exists(guideImage(guide.slug));
