@@ -1186,3 +1186,12 @@ details > .board-wrap, details .board-wrap { width: 100%; }
 .guide-related-count{font-size:.76rem;font-weight:750;color:#19767B}
 @media(max-width:780px){.guide-related-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.guide-related-grid{grid-template-columns:minmax(0,1fr)}.guide-topic-heading{align-items:flex-start;flex-direction:column}.guide-topic-back{white-space:normal}}
+
+/* Dostępna wyszukiwarka poradników — filtr na stronie, bez sieci. */
+.guide-filter-wrap{max-width:690px;margin:1.8rem 0 1rem;display:grid;gap:.5rem}
+.guide-filter-wrap label{font-size:.94rem;color:var(--ink)}
+.guide-filter-wrap input{width:100%;background:#fff;border:1px solid #B8CDC5;border-radius:12px;padding:.88rem 1rem;color:var(--ink);font:inherit;font-size:1rem}
+.guide-filter-wrap input:focus-visible{outline:3px solid var(--signal-d);outline-offset:2px}
+.guide-search-status{color:var(--ink-soft);font-size:.84rem;margin:0;min-height:1.5em}
+.guide-topic-section[hidden],.guide-topic-cards .guide-card[hidden]{display:none!important}
+@media(max-width:520px){.guide-filter-wrap{max-width:100%}.guide-filter-wrap input{font-size:16px}}

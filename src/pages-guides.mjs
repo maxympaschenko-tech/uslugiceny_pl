@@ -1161,6 +1161,11 @@ export function poradnikiIndex(list) {
 <section><div class="wrap">
   <h1>Poradniki remontowe krok po kroku</h1>
   <p class="lede">${list.length} poradników w ${grupy.length} działach. Kolejność robót, ilustracje, wyceny i przydatne kalkulatory.</p>
+  <div class="guide-filter-wrap" role="search">
+    <label for="guide-search"><strong>Znajdź poradnik</strong></label>
+    <input id="guide-search" type="search" placeholder="Np. silikon, podłoga, dach" autocomplete="off">
+    <p id="guide-search-status" class="guide-search-status" role="status" aria-live="polite">Wszystkie ${list.length} poradników</p>
+  </div>
   <nav class="guide-topics" aria-label="Kategorie poradników">
     ${grupy.map((group) => `<a href="#${group.slug}">${group.name}<span>${group.poradniki.length}</span></a>`).join('')}
   </nav>
@@ -1174,6 +1179,38 @@ export function poradnikiIndex(list) {
       <h3><a href="${R}poradnik/${p.slug}/">${p.h1}</a></h3><p>${p.lede}</p>
     </article>`).join('')}</div>
   </section>`).join('')}
+  <script>
+  (function(){
+    var box = document.getElementById('guide-search');
+    var status = document.getElementById('guide-search-status');
+    if (!box || !status) return;
+    var areas = Array.prototype.slice.call(document.querySelectorAll('.guide-topic-section'));
+    var normalize = function(value) {
+      return String(value || '').toLocaleLowerCase('pl-PL').normalize('NFD')
+        .replace(/[\\u0300-\\u036f]/g, '').replace(/ł/g, 'l');
+    };
+    var records = areas.map(function(area) {
+      return { area: area, cards: Array.prototype.slice.call(area.querySelectorAll('.guide-card')) };
+    });
+    box.addEventListener('input', function(){
+      var query = normalize(box.value.trim());
+      var total = 0;
+      records.forEach(function(group){
+        var shown = 0;
+        group.cards.forEach(function(card){
+          var match = !query || normalize(card.textContent).includes(query);
+          card.hidden = !match;
+          if(match) shown++;
+        });
+        group.area.hidden = shown === 0;
+        total += shown;
+      });
+      status.textContent = total
+        ? 'Znaleziono: ' + total + (total === 1 ? ' poradnik' : total < 5 ? ' poradniki' : ' poradników')
+        : 'Brak wyników. Wpisz inne słowo, np. łazienka lub panele.';
+    });
+  })();
+  </script>
 </div></section>`,
   });
 }

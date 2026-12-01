@@ -32,6 +32,7 @@ html('uslugi/index.html');
 html('poradnik/index.html', [
   ['class="guide-topics"', 'nawigacji tematycznej'],
   ['class="guide-topic-cards"', 'kart tematycznych'],
+  ['id="guide-search"', 'wyszukiwarki poradników'],
 ]);
 const assigned = GUIDE_GROUPS.flatMap((group) => group.slugs);
 const expected = new Set(PORADNIKI.map((p) => p.slug));
