@@ -139,6 +139,7 @@ export const CALCS = [
     slug: 'panele-podlogowe',
     cityExample: {"label":"20 m² paneli i 17 m listew przypodłogowych","params":{"area":20,"trim":17,"finish":"panele","level":"standard","demont":0,"poziom":0},"lines":[["panele",20],["listwy",17]],"note":"Bez demontażu, wyrównania, zapasu na docinki i dodatkowych akcesoriów."},
     relatedGuides: [
+      ['wymiana-starej-podlogi-krok-po-kroku', 'Wymiana starej podłogi krok po kroku', 'Demontaż, kontrola podłoża oraz plan kosztów nowej okładziny.'],
       [
         "ukladanie-paneli-podlogowych-krok-po-kroku",
         "Układanie paneli podłogowych krok po kroku",
