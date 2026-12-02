@@ -58,7 +58,7 @@ const fotoPoradnika = p => {
 
 // Przejścia tematyczne, zamiast odnośników do łazienki pod każdym poradnikiem.
 const NARZEDZIA_PORADNIKA = {
-  "montaz-listew-przypodlogowych-krok-po-kroku": [["uslugi/podlogi/", "Cennik robót podłogowych"], ["kalkulator/pokoj/", "Kalkulator remontu pokoju"]],
+  "montaz-listew-przypodlogowych-krok-po-kroku": [["kalkulator/panele-podlogowe/", "Kalkulator paneli i listew"], ["uslugi/podlogi/", "Cennik robót podłogowych"], ["kalkulator/pokoj/", "Kalkulator remontu pokoju"]],
   "wymiana-silikonu-w-lazience-krok-po-kroku": [["uslugi/plytki-i-hydroizolacja/", "Cennik płytek i uszczelnień"], ["kalkulator/lazienka/", "Kalkulator remontu łazienki"]],
   "gruntowanie-scian-przed-malowaniem-krok-po-kroku": [["kalkulator/malowanie/", "Kalkulator malowania"], ["kalkulator/gladzie-i-tynki/", "Kalkulator gładzi i tynków"]],
   "sufit-podwieszany-z-plyt-gk-krok-po-kroku": [["uslugi/sciany-i-sufity/","Cennik sufitów i zabudów g-k"],["kalkulator/wykonczenie-pod-klucz/","Kalkulator wykończenia mieszkania"]],
@@ -78,7 +78,7 @@ const NARZEDZIA_PORADNIKA = {
       "Kalkulator malowania"
     ]
   ],
-  "remont-lazienki-krok-po-kroku": [
+  "remont-lazienki-krok-po-kroku": [["kalkulator/instalacja-wod-kan/", "Kalkulator hydrauliki"], 
     [
       "kalkulator/lazienka/",
       "Kalkulator łazienki"
@@ -100,13 +100,13 @@ const NARZEDZIA_PORADNIKA = {
       "Kalkulator poddasza"
     ]
   ],
-  "remont-kuchni-krok-po-kroku": [
+  "remont-kuchni-krok-po-kroku": [["kalkulator/instalacja-wod-kan/", "Kalkulator instalacji wod-kan"], 
     [
       "kalkulator/kuchnia/",
       "Kalkulator remontu kuchni"
     ]
   ],
-  "wykonczenie-mieszkania-krok-po-kroku": [
+  "wykonczenie-mieszkania-krok-po-kroku": [["kalkulator/instalacja-elektryczna/", "Kalkulator instalacji elektrycznej"], 
     [
       "kalkulator/wykonczenie-pod-klucz/",
       "Kalkulator wykończenia mieszkania"
@@ -130,7 +130,7 @@ const NARZEDZIA_PORADNIKA = {
       "Kalkulator kostki brukowej"
     ]
   ],
-  "instalacja-elektryczna-krok-po-kroku": [
+  "instalacja-elektryczna-krok-po-kroku": [["kalkulator/instalacja-elektryczna/", "Kalkulator instalacji elektrycznej"], 
     [
       "uslugi/elektryka/",
       "Cennik robót elektrycznych"
@@ -164,7 +164,7 @@ const NARZEDZIA_PORADNIKA = {
       "Kalkulator dachu"
     ]
   ],
-  "ukladanie-paneli-podlogowych-krok-po-kroku": [
+  "ukladanie-paneli-podlogowych-krok-po-kroku": [["kalkulator/panele-podlogowe/", "Kalkulator paneli i deski podłogowej"], 
     ["kalkulator/pokoj/", "Kalkulator remontu pokoju"],
     ["kalkulator/materialy/", "Kalkulator materiałów"]
   ],
