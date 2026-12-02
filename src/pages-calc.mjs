@@ -20,6 +20,7 @@ export const CALCS = [
     cityExample: {"label":"20 m² tarasu z deski kompozytowej na legarach","params":{"area":20,"material":"kompozyt","konstrukcja":1,"balustrada":0,"level":"standard"},"lines":[["konstrukcja_tarasu",20],["deska_kompozytowa",20]],"note":"Bez zakupu balustrady, przygotowania podłoża i dodatkowych elementów."},
     relatedPrices: [["balkony-i-tarasy/podkonstrukcja-tarasu-z-legarami/","Podkonstrukcja tarasu z legarami"],["balkony-i-tarasy/montaz-deski-kompozytowej/","Montaż deski kompozytowej"],["balkony-i-tarasy/montaz-deski-tarasowej-z-drewna/","Montaż deski tarasowej z drewna"],["balkony-i-tarasy/montaz-balustrady/","Montaż balustrady"]],
     relatedGuides: [
+      ['taras-drewniany-czy-kompozytowy', 'Taras drewniany czy kompozytowy?', 'Porównaj zakres, koszt montażu i materiały dla 20 m².'],
       ['remont-balkonu-krok-po-kroku','Remont balkonu krok po kroku','Przeczytaj o ocenie podłoża i odwodnieniu, jeśli planujesz taras na istniejącej płycie.']
     ],
     kontekst: [
