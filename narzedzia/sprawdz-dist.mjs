@@ -95,7 +95,15 @@ html('kalkulator/zabudowa-gk/index.html', [
 ]);
 html('poradnik/sufit-podwieszany-z-plyt-gk-krok-po-kroku/index.html', [['/kalkulator/zabudowa-gk/', 'kalkulatora GK']]);
 html('uslugi/sciany-i-sufity/index.html', [['/kalkulator/zabudowa-gk/', 'kalkulatora GK']]);
+html('kalkulator/taras/index.html', [
+  ...['area','material','konstrukcja','balustrada','level'].map(name => ['name="' + name + '"', 'pola ' + name]),
+  ['class="calc-city-example"', 'przykładów miejskich'],
+  ['/balkony-i-tarasy/montaz-deski-kompozytowej/', 'cennika deski'],
+]);
+html('uslugi/balkony-i-tarasy/index.html', [['/kalkulator/taras/', 'kalkulatora tarasu']]);
+html('balkony-i-tarasy/montaz-deski-tarasowej-z-drewna/warszawa/index.html', [['/kalkulator/taras/?city=warszawa&amp;material=drewno', 'kalkulatora z wyborem drewna']]);
 html('kalkulatory/index.html', [
+  ['/kalkulator/taras/', 'odnośnika do kalkulatora tarasu'],
   ['/kalkulator/zabudowa-gk/', 'odnośnika do kalkulatora GK'],
   ['/kalkulator/demontaz-i-wywoz-gruzu/', 'odnośnika do kalkulatora demontażu'],
   ['/kalkulator/panele-podlogowe/', 'odnośnika do kalkulatora podłóg'],
