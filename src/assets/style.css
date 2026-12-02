@@ -1195,3 +1195,13 @@ details > .board-wrap, details .board-wrap { width: 100%; }
 .guide-search-status{color:var(--ink-soft);font-size:.84rem;margin:0;min-height:1.5em}
 .guide-topic-section[hidden],.guide-topic-cards .guide-card[hidden]{display:none!important}
 @media(max-width:520px){.guide-filter-wrap{max-width:100%}.guide-filter-wrap input{font-size:16px}}
+
+/* Pełny cennik: przewijanie tylko w obrębie tabeli, nie całej strony. */
+.full-price-scroll:focus-visible,.category-price-group .board-wrap:focus-visible{outline:3px solid var(--signal-d);outline-offset:3px}
+[data-cennik-group][hidden],[data-cennik-group] tr[hidden]{display:none!important}
+[data-export-csv]:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:640px){
+  .full-price-scroll table.board th,.full-price-scroll table.board td,.category-price-table th,.category-price-table td{padding:.65rem .7rem}
+  .full-price-scroll table.board td:first-child,.category-price-table td:first-child{white-space:normal;min-width:10rem}
+  #szukaj-w-cenniku,#cennik-category,#cennik-unit{font-size:16px}
+}
