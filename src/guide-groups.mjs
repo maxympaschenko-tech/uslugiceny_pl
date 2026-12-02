@@ -49,12 +49,13 @@ export const GUIDE_GROUPS = [
   {
     "slug": "instalacje",
     "name": "Instalacje w domu",
-    "description": "Elektryka, hydraulika, ogrzewanie i klimatyzacja",
+    "description": "Elektryka, hydraulika, ogrzewanie, fotowoltaika i klimatyzacja",
     "slugs": [
       "instalacja-elektryczna-krok-po-kroku",
       "jak-wycenic-instalacje-elektryczna",
       "instalacja-wodno-kanalizacyjna-krok-po-kroku",
       "modernizacja-ogrzewania-krok-po-kroku",
+      "ile-kosztuje-fotowoltaika-4-6-10-kwp",
       "montaz-klimatyzacji-krok-po-kroku"
     ]
   },
