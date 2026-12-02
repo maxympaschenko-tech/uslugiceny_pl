@@ -13,6 +13,7 @@ const R = SITE.root;
 // nie zmienia się automatycznie 1 stycznia bez nowych źródeł.
 const YEAR = Number(SITE.updated.slice(0, 4)) || new Date().getFullYear();
 const MEDIA_PORADNIKI = {
+  "ile-kosztuje-fotowoltaika-4-6-10-kwp": { alt: "Porównanie kosztów fotowoltaiki 4, 6 i 10 kWp", caption: "Koszty bazowe z sierpnia 2026 r., bez magazynu energii." },
   "taras-drewniany-czy-kompozytowy": { alt: "Taras drewniany i kompozytowy — porównanie kosztu 20 m²", caption: "Przykładowe stawki bazowe z sierpnia 2026 r., z podkonstrukcją." },
   "jak-wycenic-instalacje-elektryczna": { alt: "Kosztorys elektryki — punkty, rozdzielnica, oprawy i prace dodatkowe", caption: "Cztery grupy kosztów do porównania w ofertach." },
   "wymiana-starej-podlogi-krok-po-kroku": { alt: "Wymiana starej podłogi — demontaż, podłoże i montaż", caption: "Trzy etapy wymiany podłogi rozliczane oddzielnie." },
@@ -62,6 +63,7 @@ const fotoPoradnika = p => {
 
 // Przejścia tematyczne, zamiast odnośników do łazienki pod każdym poradnikiem.
 const NARZEDZIA_PORADNIKA = {
+  "ile-kosztuje-fotowoltaika-4-6-10-kwp": [["kalkulator/fotowoltaika/", "Kalkulator fotowoltaiki"], ["instalacje-i-klimatyzacja/instalacja-fotowoltaiczna/", "Cennik instalacji PV"], ["kalkulator/modernizacja-ogrzewania/", "Kalkulator modernizacji ogrzewania"]],
   "taras-drewniany-czy-kompozytowy": [["kalkulator/taras/", "Kalkulator kosztów tarasu"], ["uslugi/balkony-i-tarasy/", "Cennik balkonów i tarasów"]],
   "jak-wycenic-instalacje-elektryczna": [["kalkulator/instalacja-elektryczna/", "Kalkulator instalacji elektrycznej"], ["uslugi/elektryka/", "Cennik elektryki"]],
   "wymiana-starej-podlogi-krok-po-kroku": [["kalkulator/panele-podlogowe/", "Kalkulator wymiany podłogi"], ["uslugi/podlogi/", "Cennik robót podłogowych"]],
