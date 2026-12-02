@@ -589,13 +589,13 @@ export function pelnyCennikPage({ works, categories, units, cities, cityOptions,
   const wiersze = categories
     .map((c) => {
       const poz = works.filter((w) => w.cat === c.id);
-      return `<div data-cennik-group><h2 style="margin-top:1.8rem">${c.name}</h2>
-<div class="board-wrap"><table class="board">
+      return `<div data-cennik-group="${c.id}"><h2 style="margin-top:1.8rem">${c.name}</h2>
+<div class="board-wrap full-price-scroll" tabindex="0" role="region" aria-label="Cennik: ${c.name}"><table class="board">
 <thead><tr><th data-sort="off">Robota</th><th>Jedn.</th><th>Robocizna</th><th>Materiał</th><th>Razem</th></tr></thead>
 <tbody>${poz
         .map((w) => {
           const p = unitPrice(w.id, 1, 1, w.perCm ? 5 : 1);
-          return `<tr><td><a href="${R}${c.slug}/${slugify(w.name)}/">${w.name}</a></td><td class="num">${units[w.unit].name}</td>
+          return `<tr data-unit="${w.unit}${w.perCm ? '-5cm' : ''}"><td><a href="${R}${c.slug}/${slugify(w.name)}/">${w.name}</a></td><td class="num">${units[w.unit].name}${w.perCm ? ' (5 cm)' : ''}</td>
 <td class="num" data-l="${w.labour}">${money(Math.round(p.labour))}</td>
 <td class="num" data-m="${w.material}" data-cm="${w.perCm ? 5 : 1}">${w.material ? money(Math.round(p.material)) : 'własny'}</td>
 <td class="num"><b>${money(Math.round(p.labour + p.material))}</b></td></tr>`;
@@ -622,12 +622,16 @@ export function pelnyCennikPage({ works, categories, units, cities, cityOptions,
       <span class="f-label">Znajdź robotę w cenniku</span>
       <span class="f-input"><input type="search" id="szukaj-w-cenniku" placeholder="np. malowanie, płytki, dach" autocomplete="off"></span>
     </label>
-    <p class="range-note" data-filter-count aria-live="polite">${works.length} pozycji w cenniku.</p>
+    <div class="fields-2">
+      <label class="field"><span class="f-label">Kategoria</span><span class="f-input"><select id="cennik-category"><option value="">Wszystkie kategorie</option>${categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}</select></span></label>
+      <label class="field"><span class="f-label">Jednostka rozliczenia</span><span class="f-input"><select id="cennik-unit"><option value="">Wszystkie jednostki</option>${Object.entries(units).map(([id, u]) => `<option value="${id}">${u.name}</option>`).join('')}<option value="m2-5cm">m² (wylewka 5 cm)</option></select></span></label>
+    </div>
+    <p class="range-note" data-filter-count role="status" aria-live="polite">${works.length} pozycji w cenniku.</p>
     <form id="calc">
       ${select({ name: 'city', label: 'Przelicz na miasto', options: [{ v: '', t: 'Średnia dla Polski', sel: true }, ...cityOptions] })}
     </form>
-    <p class="range-note" data-info>Pokazane stawki to mediana krajowa. Wybierz miasto, żeby przeliczyć całą tabelę.</p>
-    <div class="sheet-actions"><button type="button" data-print>Drukuj cennik</button><button type="button" data-export-csv>Pobierz CSV do Excela</button></div>
+    <p class="range-note" data-info>Pokazane stawki to orientacyjne wartości bazowe dla Polski. Wybierz miasto, żeby przeliczyć całą tabelę.</p>
+    <div class="sheet-actions"><button type="button" data-print>Drukuj cennik</button><button type="button" data-export-csv>Pobierz CSV do Excela</button><button type="button" id="cennik-reset">Wyczyść filtry</button></div>
   </div>
 
   ${wiersze}
@@ -639,22 +643,28 @@ export function pelnyCennikPage({ works, categories, units, cities, cityOptions,
   const printCity = document.querySelector('[data-print-city]');
   const search = document.getElementById('szukaj-w-cenniku');
   const resultCount = document.querySelector('[data-filter-count]');
+  const categoryFilter = document.getElementById('cennik-category');
+  const unitFilter = document.getElementById('cennik-unit');
+  const csvButton = document.querySelector('[data-export-csv]');
   const normalize = (value) => String(value).toLocaleLowerCase('pl-PL')
     .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/ł/g, 'l');
   const groups = Array.from(document.querySelectorAll('[data-cennik-group]'), group => ({
     group,
+    category: normalize(group.querySelector('h2').textContent),
     rows: Array.from(group.querySelectorAll('tbody tr'), row => ({
       row,
       name: normalize(row.cells[0].textContent)
     }))
   }));
   function filterPrices(){
-    const query = normalize(search.value.trim());
+    const tokens = normalize(search.value.trim()).split(/\\s+/).filter(Boolean);
     let total = 0;
     for (const item of groups) {
       let visible = 0;
       for (const entry of item.rows) {
-        const found = entry.name.includes(query);
+        const found = (!categoryFilter.value || item.group.dataset.cennikGroup === categoryFilter.value) &&
+          (!unitFilter.value || entry.row.dataset.unit === unitFilter.value) &&
+          tokens.every(token => (entry.name + ' ' + item.category).includes(token));
         entry.row.hidden = !found;
         if (found) visible++;
       }
@@ -663,11 +673,17 @@ export function pelnyCennikPage({ works, categories, units, cities, cityOptions,
     }
     const unit = total === 1 ? 'pozycja' : total % 10 >= 2 && total % 10 <= 4 &&
       !(total % 100 >= 12 && total % 100 <= 14) ? 'pozycje' : 'pozycji';
+    csvButton.disabled = total === 0;
     resultCount.textContent = total
       ? 'Znaleziono: ' + total + ' ' + unit + '.'
       : 'Brak wyników. Spróbuj innej nazwy roboty.';
   }
   search.addEventListener('input', filterPrices);
+  categoryFilter.addEventListener('change', filterPrices);
+  unitFilter.addEventListener('change', filterPrices);
+  document.getElementById('cennik-reset').addEventListener('click', () => {
+    search.value = ''; categoryFilter.value = ''; unitFilter.value = ''; filterPrices(); search.focus();
+  });
   filterPrices();
   bindForm(f, () => {
     const v = readForm(f);
@@ -688,12 +704,11 @@ export function pelnyCennikPage({ works, categories, units, cities, cityOptions,
     });
     info.textContent = nazwa
       ? 'Stawki przeliczone na miasto ' + nazwa + '. Materiały zmieniają się słabiej niż robocizna.'
-      : 'Pokazane stawki to mediana krajowa. Wybierz miasto, żeby przeliczyć całą tabelę.';
+      : 'Pokazane stawki to orientacyjne wartości bazowe dla Polski. Wybierz miasto, żeby przeliczyć całą tabelę.';
   });
 
   // Eksportuje aktualnie widoczne wiersze i kwoty po przeliczeniu na wybrane miasto.
   // Separator ";" i BOM poprawia odczyt polskich znaków w Excelu.
-  const csvButton = document.querySelector('[data-export-csv]');
   csvButton.addEventListener('click', () => {
     const selectedCity = f.elements.city.value;
     const cityLabel = selectedCity && CITIES[selectedCity] ? CITIES[selectedCity][1] : 'Średnia dla Polski';
@@ -702,9 +717,9 @@ export function pelnyCennikPage({ works, categories, units, cities, cityOptions,
     for (const item of groups) {
       if (item.group.hidden) continue;
       const category = item.group.querySelector('h2').textContent.trim();
-      for (const entry of item.rows) {
-        if (entry.row.hidden) continue;
-        const cells = entry.row.cells;
+      for (const row of item.group.querySelectorAll('tbody tr')) {
+        if (row.hidden) continue;
+        const cells = row.cells;
         const link = cells[0].querySelector('a');
         rows.push([
           cityLabel,
