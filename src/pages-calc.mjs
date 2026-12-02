@@ -15,6 +15,7 @@ export const CALCS = [
     slug: 'instalacja-wod-kan',
     cityExample: {"label":"4 punkty wod-kan, kabina, WC ze stelażem, umywalka i 2 baterie","params":{"punkty":4,"wanny":0,"kabiny":1,"odplywy":0,"wc":1,"umywalki":1,"baterie":2,"pralki":0,"grzejniki":0},"lines":[["punkt_wod_kan",4],["montaz_kabiny",1],["montaz_wc",1],["montaz_umywalki",1],["montaz_baterii",2]],"note":"Bez zakupu urządzeń i bez dodatkowych prac wykończeniowych."},
     relatedGuides: [
+      ['instalacja-wodno-kanalizacyjna-krok-po-kroku', 'Instalacja wodno-kanalizacyjna krok po kroku', 'Plan urządzeń, zakres prac i odbiór przed zakryciem.'],
       [
         "remont-lazienki-krok-po-kroku",
         "Remont łazienki krok po kroku",
