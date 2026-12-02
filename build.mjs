@@ -1042,7 +1042,8 @@ const KALKULATOR_PORADNIKA = {
   'ogrodzenie-krok-po-kroku': ['ogrodzenie', 'ogrodzenia'],
   'kostka-brukowa-krok-po-kroku': ['kostka-brukowa', 'nawierzchni z kostki'],
   'wymiana-okien-krok-po-kroku': ['wymiana-okien', 'wymiany okien'],
-  'instalacja-elektryczna-krok-po-kroku': ['pokoj', 'remontu pomieszczenia'],
+  'instalacja-elektryczna-krok-po-kroku': ['instalacja-elektryczna', 'instalacji elektrycznej'],
+  'instalacja-wodno-kanalizacyjna-krok-po-kroku': ['instalacja-wod-kan', 'hydrauliki'],
   'malowanie-scian-krok-po-kroku': ['malowanie', 'malowania ścian'],
   'montaz-klimatyzacji-krok-po-kroku': ['klimatyzacja', 'klimatyzacji'],
 };
