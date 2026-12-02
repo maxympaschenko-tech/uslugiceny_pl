@@ -82,6 +82,12 @@ html('poradnik/index.html', [
   ['class="guide-topic-cards"', 'kart tematycznych'],
   ['id="guide-search"', 'wyszukiwarki poradników'],
 ]);
+for (const slug of ['instalacja-wod-kan', 'instalacja-elektryczna', 'panele-podlogowe']) {
+  html('kalkulator/' + slug + '/index.html', [
+    ['class="calc-city-example"', 'tabeli porównawczej miast'],
+    ...cities.map(city => ['/kalkulator/' + slug + '/?city=' + city.slug + '&amp;', 'przykładu kosztorysu dla ' + city.name]),
+  ]);
+}
 const calculatorGuidePairs = {
   'instalacja-wod-kan': ['remont-lazienki-krok-po-kroku', 'remont-kuchni-krok-po-kroku'],
   'instalacja-elektryczna': ['instalacja-elektryczna-krok-po-kroku', 'wykonczenie-mieszkania-krok-po-kroku'],
