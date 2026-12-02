@@ -12,6 +12,46 @@ const YEAR = Number(SITE.updated.slice(0, 4)) || new Date().getFullYear();
 
 export const CALCS = [
   {
+    slug: 'fotowoltaika',
+    manualBudget: true,
+    manualBudgetLabels: {
+      title: 'Budżet z dodatkowymi kosztami',
+      base: 'Instalacja PV według modelu',
+      extra: 'Dodatkowe koszty z własnej oferty',
+      note: 'Dodatkowe pozycje nie są wyceniane przez portal.',
+      filled: 'Łączny budżet obejmuje wpisaną kwotę dodatkową. Nie doliczaj elementów ujętych już w modelu.',
+      empty: 'Nie doliczono dodatkowych kosztów. Sprawdź pełny zakres oferty.'
+    },
+    h1: 'Kalkulator kosztów instalacji fotowoltaicznej',
+    title: `Kalkulator fotowoltaiki ${YEAR}: koszt instalacji za kWp`,
+    desc: 'Oblicz orientacyjny koszt instalacji PV według mocy w kWp, z podziałem na pracę i materiały. Porównaj 10 miast i dodaj koszty z własnej oferty.',
+    lede: 'Wpisz planowaną moc instalacji fotowoltaicznej ustaloną z instalatorem. Porównaj koszt modelowy, a osobno dodaj magazyn energii lub inne pozycje z rzeczywistej wyceny.',
+    priceUnit: 'kWp',
+    cityExample: {"label":"Instalacja fotowoltaiczna o mocy 6 kWp","params":{"power":6,"equipment":0},"lines":[["fotowoltaika",6]],"note":"Bez magazynu energii, dodatkowych robót i dotacji."},
+    relatedPrices: [['instalacje-i-klimatyzacja/instalacja-fotowoltaiczna/', 'Instalacja fotowoltaiczna']],
+    relatedGuides: [['modernizacja-ogrzewania-krok-po-kroku', 'Modernizacja ogrzewania krok po kroku', 'Zaplanuj inwestycje energetyczne w domu jako osobne zakresy prac.']],
+    kontekst: [
+      ['Co oznacza kWp?','To jednostka mocy szczytowej instalacji fotowoltaicznej w warunkach znamionowych, a nie ilość energii wytworzonej w ciągu roku. Kalkulator przyjmuje moc podaną przez użytkownika; nie dobiera liczby paneli ani falownika.'],
+      ['Przykładowe koszty w modelu','Bazowa stawka z sierpnia 2026 r. wynosi 3500 zł/kWp: 850 zł robocizny oraz 2650 zł materiałów. Dla 4, 6 i 10 kWp oznacza to odpowiednio 14 000, 21 000 i 35 000 zł przed korektą miejską. To model liniowy, nie cennik konkretnej firmy ani gwarantowana cena. Rzeczywiste oferty mogą mieć koszty stałe oraz różny zakres.'],
+      ['Jak uwzględnić magazyn energii','Wpisz dodatkową kwotę z oferty obejmującą tylko elementy niewliczone w koszt podstawowy, np. magazyn energii lub dopłatę do innego zakresu. Jeżeli oferta dotyczy kompletnej instalacji, nie dodawaj jej pełnej wartości do wyniku. Kwota dodatkowa nie podlega korekcie miejskiej.'],
+      ['Czego kalkulator nie oblicza','Wynik nie prognozuje produkcji energii, okresu zwrotu, dotacji ani rachunków. Dobór urządzeń, ocenę dachu, zabezpieczenia, przyłączenie i wymagania formalne ustal z odpowiednim fachowcem. Przed porównaniem ofert sprawdź, czy mają ten sam zakres i sposób uwzględnienia podatku.']
+    ],
+    faq: [
+      ['Ile kosztuje instalacja 6 kWp?','Przy bazowej stawce 3500 zł/kWp model daje 21 000 zł bez dodatkowych pozycji. Wybierz miasto, aby zastosować współczynnik regionalny.'],
+      ['Czy magazyn energii jest w cenie?','Nie w podstawowej stawce. Wpisz dodatkowy koszt magazynu z własnej oferty, jeżeli nie jest już ujęty w porównywanym zakresie.'],
+      ['Czy kalkulator dobiera moc fotowoltaiki?','Nie. Moc należy ustalić na podstawie warunków budynku, zużycia i oceny instalatora.'],
+      ['Czy od wyniku odjęto dotację?','Nie. Kalkulator pokazuje orientacyjny koszt inwestycji bez odliczania dotacji lub ulg.']
+    ],
+    fields: (opts) => `
+      ${select({name:'city',label:'Miasto',options:opts})}
+      ${field({name:'power',label:'Planowana moc instalacji',value:6,min:.1,max:100,step:.1,suffix:'kWp'})}
+      ${field({name:'equipment',label:'Dodatkowe koszty — własna wycena',value:0,min:0,max:10000000,step:.01,suffix:'zł',hint:'Np. magazyn energii lub prace dodatkowe, tylko poza zakresem podstawowym.'})}`,
+    logic: `
+      add('fotowoltaika', v.power || 0);
+      window.__area = v.power || 0;
+      window.__sub = F(v.power || 0) + ' kWp · instalacja fotowoltaiczna';`,
+  },
+  {
     slug: 'modernizacja-ogrzewania',
     manualBudget: true,
     h1: 'Kalkulator kosztów modernizacji ogrzewania',
@@ -1035,7 +1075,7 @@ export function calcPage({ c, cityOptions, W_JSON, CITY_MAP, sourceFlag }) {
       <form id="calc">${c.fields(cityOptions)}</form>
     </div>
     <div class="sticky-sheet">${estimateSheet({ title: c.h1, sub: '' })}
-      ${c.manualBudget ? `<div class="panel" id="manual-budget" style="margin-top:1rem"><h2>Budżet z zakupem urządzeń</h2><ul class="rows"><li><span>Montaż i materiały instalacyjne</span><strong data-installation-total>—</strong></li><li><span>Zakup urządzeń (własna kwota)</span><strong data-equipment-total>—</strong></li></ul><div class="total" role="status" aria-live="polite"><span class="t-label">Łączny budżet</span><span class="t-val" data-combined-total>—</span></div><p class="section-note" data-equipment-note>Zakup urządzeń nie jest wyceniany przez portal.</p></div>` : ''}
+      ${c.manualBudget ? `<div class="panel" id="manual-budget" style="margin-top:1rem"><h2>${c.manualBudgetLabels?.title || "Budżet z zakupem urządzeń"}</h2><ul class="rows"><li><span>${c.manualBudgetLabels?.base || "Montaż i materiały instalacyjne"}</span><strong data-installation-total>—</strong></li><li><span>${c.manualBudgetLabels?.extra || "Zakup urządzeń (własna kwota)"}</span><strong data-equipment-total>—</strong></li></ul><div class="total" role="status" aria-live="polite"><span class="t-label">Łączny budżet</span><span class="t-val" data-combined-total>—</span></div><p class="section-note" data-equipment-note>${c.manualBudgetLabels?.note || "Zakup urządzeń nie jest wyceniany przez portal."}</p></div>` : ''}
     </div>
   </div>
 
@@ -1087,7 +1127,7 @@ const CITIES = ${CITY_MAP};
     budget.querySelector('[data-installation-total]').textContent = F(R(est.total)) + ' zł';
     budget.querySelector('[data-equipment-total]').textContent = F(R(equipment)) + ' zł';
     budget.querySelector('[data-combined-total]').textContent = F(R(est.total + equipment)) + ' zł';
-    budget.querySelector('[data-equipment-note]').textContent = equipment > 0 ? 'Łączny budżet obejmuje wpisaną kwotę urządzeń. Kosztorys powyżej dotyczy montażu.' : 'Nie wpisano ceny zakupu urządzeń — budżet jest niepełny.';` : ''}
+    budget.querySelector('[data-equipment-note]').textContent = equipment > 0 ? ${JSON.stringify(c.manualBudgetLabels?.filled || 'Łączny budżet obejmuje wpisaną kwotę urządzeń. Kosztorys powyżej dotyczy montażu.')} : ${JSON.stringify(c.manualBudgetLabels?.empty || 'Nie wpisano ceny zakupu urządzeń — budżet jest niepełny.')};` : ''}
     sheet.querySelector('[data-sheet-title]').textContent = cityName;
     sheet.querySelector('[data-sheet-sub]').textContent = window.__sub + ' · standard: ' + level.name.toLowerCase();
   });
@@ -1145,6 +1185,7 @@ const GRUPY = [
       ['ogrodzenie', 'Ogrodzenie', 'Przęsła na metry bieżące plus podmurówka, brama i furtka.'],
       ['taras', 'Taras drewniany i kompozytowy', 'Deska, podkonstrukcja z legarami i montaż balustrady.'],
       ['balkon', 'Remont balkonu', 'Skucie, hydroizolacja ze spadkami, płytki mrozoodporne i balustrada.'],
+      ['fotowoltaika', 'Fotowoltaika', 'Koszt instalacji za kWp, praca, materiały i dodatkowe koszty z oferty.'],
       ['modernizacja-ogrzewania', 'Modernizacja ogrzewania', 'Montaż pompy lub kotła, punkty C.O., grzejniki oraz własna cena urządzeń.'],
       ['klimatyzacja', 'Klimatyzacja i wentylacja', 'Split, multi-split, rekuperacja i kanały.'],
     ],
