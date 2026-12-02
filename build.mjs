@@ -1038,6 +1038,7 @@ const KOSZT_PORADNIKA = {
 // Poradniki bez odpowiednika wsrod gotowych wyliczen kierujemy do kalkulatora:
 // tam zakres jest zmienny i pojedyncza kwota niewiele by powiedziala.
 const KALKULATOR_PORADNIKA = {
+  'jak-wycenic-instalacje-elektryczna': ['instalacja-elektryczna', 'instalacji elektrycznej'],
   'wymiana-starej-podlogi-krok-po-kroku': ['panele-podlogowe', 'wymiany podłogi'],
   'wymiana-dachu-krok-po-kroku': ['dach', 'pokrycia dachu'],
   'ogrodzenie-krok-po-kroku': ['ogrodzenie', 'ogrodzenia'],
