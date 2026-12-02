@@ -3,6 +3,7 @@
 // Silnik wyceny jest wspólny, różni się tylko formularz i sposób liczenia ilości.
 import { layout, estimateSheet, calcScript, field, select, check } from './templates.mjs';
 import { SITE } from './config.mjs';
+import { guideImage } from './photo-guides.mjs';
 
 const R = SITE.root;
 // Rok przy cenach odnosi się do potwierdzonej kalibracji danych,
@@ -12,6 +13,18 @@ const YEAR = Number(SITE.updated.slice(0, 4)) || new Date().getFullYear();
 export const CALCS = [
   {
     slug: 'instalacja-wod-kan',
+    relatedGuides: [
+      [
+        "remont-lazienki-krok-po-kroku",
+        "Remont łazienki krok po kroku",
+        "Ustal zakres instalacji przed wykończeniem ścian i montażem armatury."
+      ],
+      [
+        "remont-kuchni-krok-po-kroku",
+        "Remont kuchni krok po kroku",
+        "Zaplanuj położenie przyłączy zgodnie z zabudową."
+      ]
+    ],
     h1: 'Kalkulator kosztów hydrauliki i instalacji wodno-kanalizacyjnej',
     title: `Kalkulator hydrauliki ${YEAR}: koszt instalacji wod-kan`,
     desc: 'Oblicz koszt punktów wod-kan, montażu WC, wanny, kabiny, umywalki, baterii i grzejników w 10 miastach Polski.',
@@ -65,6 +78,18 @@ export const CALCS = [
   },
   {
     slug: 'instalacja-elektryczna',
+    relatedGuides: [
+      [
+        "instalacja-elektryczna-krok-po-kroku",
+        "Wymiana instalacji elektrycznej krok po kroku",
+        "Etapy prac, uzgodnienia z wykonawcą i odbiór."
+      ],
+      [
+        "wykonczenie-mieszkania-krok-po-kroku",
+        "Wykończenie mieszkania krok po kroku",
+        "Zaplanuj instalacje przed pracami wykończeniowymi."
+      ]
+    ],
     h1: 'Kalkulator kosztów instalacji elektrycznej',
     title: `Kalkulator instalacji elektrycznej ${YEAR}: koszt elektryka`,
     desc: 'Policz koszt punktów elektrycznych, bruzdowania, rozdzielnicy, montażu lamp i ogrzewania podłogowego w 10 miastach Polski.',
@@ -109,6 +134,18 @@ export const CALCS = [
   },
   {
     slug: 'panele-podlogowe',
+    relatedGuides: [
+      [
+        "ukladanie-paneli-podlogowych-krok-po-kroku",
+        "Układanie paneli podłogowych krok po kroku",
+        "Przygotowanie podłoża, podkład i dylatacje."
+      ],
+      [
+        "montaz-listew-przypodlogowych-krok-po-kroku",
+        "Montaż listew przypodłogowych krok po kroku",
+        "Zaplanuj wykończenie krawędzi podłogi."
+      ]
+    ],
     relatedPrices: [
       ['podlogi/montaz-paneli-podlogowych/', 'Montaż paneli podłogowych'],
       ['podlogi/montaz-deski-podlogowej/', 'Montaż deski podłogowej'],
@@ -788,6 +825,14 @@ export function calcPage({ c, cityOptions, W_JSON, CITY_MAP, sourceFlag }) {
   </div>
 
   ${(c.kontekst || []).map(([t, p]) => `<h2 style="margin-top:2.2rem">${t}</h2><p class="section-note">${p}</p>`).join('')}
+
+  ${c.relatedGuides?.length ? `<section class="guide-related" aria-label="Poradniki powiązane z kalkulatorem">
+  <h2>Jak zaplanować te prace?</h2>
+  <p class="section-note">Ilustrowane poradniki pomogą ustalić zakres przed zamówieniem ekipy.</p>
+  <div class="cards guide-topic-cards">${c.relatedGuides.map(([slug, title, description]) => `<article class="card guide-card">
+    <a class="guide-card-media" href="${R}poradnik/${slug}/"><img src="${R}${guideImage(slug)}" alt="${title} — ilustracja" width="1200" height="675" loading="lazy" decoding="async"></a>
+    <h3><a href="${R}poradnik/${slug}/">${title}</a></h3><p>${description}</p>
+  </article>`).join('')}</div></section>` : ''}
 
   ${c.relatedPrices?.length ? `<h2 style="margin-top:2.2rem">Sprawdź stawki jednostkowe</h2>
   <p class="section-note">Poznaj podstawę kosztorysu: ceny robocizny i materiału, zakres prac oraz różnice między miastami.</p>
