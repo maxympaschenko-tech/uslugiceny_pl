@@ -100,11 +100,28 @@ const KALKULATORY = {
   okna:     [['wymiana-okien', 'kalkulatorze wymiany okien']],
   instalacje: [['klimatyzacja', 'kalkulatorze klimatyzacji i wentylacji']],
 };
-const doKalkulatora = (catId) => {
-  const l = KALKULATORY[catId] || [];
+const KALKULATOR_PODLOGI = ['panele-podlogowe', 'kalkulatorze paneli i deski podłogowej'];
+const PODLOGA_WYBOR = {
+  panele: { finish: 'panele' },
+  parkiet: { finish: 'parkiet' },
+  listwy: {},
+  demontaz_podlogi: { demont: '1' },
+  samopoziomujaca: { poziom: '1' },
+};
+const doKalkulatora = (catId, work = null, city = null) => {
+  const exact = work && Object.hasOwn(PODLOGA_WYBOR, work.id);
+  const l = exact ? [KALKULATOR_PODLOGI, ...(KALKULATORY[catId] || [])] : (KALKULATORY[catId] || []);
   if (!l.length) return '';
   return `<p class="krok-cena" style="margin-top:1.2rem">Policz swój zakres w ${l
-    .map(([slug, nazwa]) => `<a href="${R}kalkulator/${slug}/">${nazwa}</a>`)
+    .map(([slug, nazwa]) => {
+      const params = new URLSearchParams();
+      if (city) params.set('city', city.slug);
+      if (slug === KALKULATOR_PODLOGI[0] && exact) {
+        for (const [key, value] of Object.entries(PODLOGA_WYBOR[work.id])) params.set(key, value);
+      }
+      const query = params.toString().replace(/&/g, '&amp;');
+      return `<a href="${R}kalkulator/${slug}/${query ? '?' + query : ''}">${nazwa}</a>`;
+    })
     .join(' albo w ')}.</p>`;
 };
 
@@ -328,7 +345,7 @@ export function servicePage({ w, cat, units, cities, unitPrice, related, cityOpt
       ${splitTable(w, units, base.labour, base.material)}
       ${wizualnyPodzialCeny(w, units, base.labour, base.material)}
       ${podstawaBlock(cat, meta, w)}
-      ${doKalkulatora(cat.id)}
+      ${doKalkulatora(cat.id, w)}
       ${doWyliczen(cat.id)}
       ${factorsBlock(w, podlinkuj)}
       ${poradnikDlaPracy(w)}
@@ -507,7 +524,7 @@ export function serviceCityPage({ w, cat, city, units, cities, unitPrice, cityOp
       ${splitTable(w, units, p.labour, p.material)}
       ${wizualnyPodzialCeny(w, units, p.labour, p.material)}
       ${podstawaBlock(cat, meta, w)}
-      ${doKalkulatora(cat.id)}
+      ${doKalkulatora(cat.id, w, city)}
       ${doWyliczen(cat.id)}
       ${factorsBlock(w, podlinkuj)}
       ${poradnikDlaPracy(w)}
@@ -606,6 +623,7 @@ export function categoryPage({ cat, works, units, unitPrice, podlinkuj = (x) => 
   <h1>${ikona(cat.id)} ${cat.name}</h1>
   <p class="lede">${cat.lead}</p>
   ${grafikaKategorii(cat)}
+  ${cat.id === 'floor' ? `<p class="krok-cena">Planujesz wymianę podłogi? <a href="${R}kalkulator/panele-podlogowe/">Oblicz koszt paneli, deski i listew</a> wraz z przygotowaniem podłoża.</p>` : ''}
   ${(() => {
     const uzyteWKategorii = new Set();
     return (cat.opis || [])
