@@ -29,7 +29,10 @@ export const CALCS = [
     priceUnit: 'kWp',
     cityExample: {"label":"Instalacja fotowoltaiczna o mocy 6 kWp","params":{"power":6,"equipment":0},"lines":[["fotowoltaika",6]],"note":"Bez magazynu energii, dodatkowych robót i dotacji."},
     relatedPrices: [['instalacje-i-klimatyzacja/instalacja-fotowoltaiczna/', 'Instalacja fotowoltaiczna']],
-    relatedGuides: [['modernizacja-ogrzewania-krok-po-kroku', 'Modernizacja ogrzewania krok po kroku', 'Zaplanuj inwestycje energetyczne w domu jako osobne zakresy prac.']],
+    relatedGuides: [
+      ['ile-kosztuje-fotowoltaika-4-6-10-kwp', 'Ile kosztuje fotowoltaika 4, 6 i 10 kWp?', 'Porównaj trzy moce, zakres ofert i dodatkowe koszty.'],
+      ['modernizacja-ogrzewania-krok-po-kroku', 'Modernizacja ogrzewania krok po kroku', 'Zaplanuj inwestycje energetyczne w domu jako osobne zakresy prac.']
+    ],
     kontekst: [
       ['Co oznacza kWp?','To jednostka mocy szczytowej instalacji fotowoltaicznej w warunkach znamionowych, a nie ilość energii wytworzonej w ciągu roku. Kalkulator przyjmuje moc podaną przez użytkownika; nie dobiera liczby paneli ani falownika.'],
       ['Przykładowe koszty w modelu','Bazowa stawka z sierpnia 2026 r. wynosi 3500 zł/kWp: 850 zł robocizny oraz 2650 zł materiałów. Dla 4, 6 i 10 kWp oznacza to odpowiednio 14 000, 21 000 i 35 000 zł przed korektą miejską. To model liniowy, nie cennik konkretnej firmy ani gwarantowana cena. Rzeczywiste oferty mogą mieć koszty stałe oraz różny zakres.'],
