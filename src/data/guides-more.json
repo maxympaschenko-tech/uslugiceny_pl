@@ -974,5 +974,80 @@
         "Model portalu stosuje regionalne współczynniki robocizny i materiałów. Są orientacyjne, a faktyczna cena zależy od zakresu oraz oferty wykonawcy."
       ]
     ]
+  },
+  {
+    "slug": "taras-drewniany-czy-kompozytowy",
+    "h1": "Taras drewniany czy kompozytowy? Jak zaplanować koszt",
+    "title": "Taras drewniany czy kompozytowy: ceny, wybór i kosztorys",
+    "desc": "Porównaj koszt tarasu z drewna i kompozytu, podkonstrukcję, montaż i utrzymanie. Przykład wyceny 20 m² i kalkulator dla 10 miast.",
+    "lede": "Cena deski to tylko część budżetu tarasu. O wyniku decydują również podkonstrukcja, montaż, stan podłoża i elementy wykończenia. Porównaj dwa warianty na takim samym metrażu.",
+    "czas": "PT30M",
+    "opracowano": "2026-12",
+    "kosztWorkId": "deska_kompozytowa",
+    "wstep": "Ten poradnik pomaga przygotować zakres kosztorysu do rozmowy z wykonawcą. Podany czas dotyczy przygotowania wstępnego zestawienia, a nie montażu. Przykładowe ceny opierają się na bazie portalu z sierpnia 2026 r.; nie są ofertami sklepów ani ekip.",
+    "kroki": [
+      {
+        "t": "Zmierz taras i zapisz warunki użytkowania",
+        "w": null,
+        "txt": "Zapisz powierzchnię netto, kształt, miejsca przy progach i ścianach oraz dostęp do tarasu. Ustal, czy taras będzie pod zadaszeniem, w cieniu czy w pełnym słońcu. Zastanów się, jak często będziesz go użytkować i czy oczekujesz łatwego czyszczenia. Metraż zakupu powiększ o docinki zgodnie z układem i instrukcją wybranego systemu."
+      },
+      {
+        "t": "Oceń stan podłoża przed wyborem desek",
+        "w": null,
+        "txt": "Przed wyceną ustal, czy pod tarasem jest grunt, istniejąca płyta, czy inna konstrukcja. Fachowiec powinien sprawdzić nośność, odwodnienie, stan izolacji i dostępną wysokość przy drzwiach. Koszty napraw, fundamentów i wyrównania nie są ujęte w podstawowym modelu tarasu."
+      },
+      {
+        "t": "Wyceń podkonstrukcję jako oddzielny zakres",
+        "w": "konstrukcja_tarasu",
+        "txt": "Poproś o opis systemu legarów, podpór, mocowań i elementów zabezpieczających. Bazowa stawka portalu wynosi 160 zł/m², w tym 75 zł robocizny oraz 85 zł materiałów. Jeżeli wykonawca uwzględnił podkonstrukcję w cenie kompletnego systemu, nie dodawaj jej ponownie. Dobór konstrukcji pozostaw fachowcowi."
+      },
+      {
+        "t": "Porównaj wariant drewniany",
+        "w": "deska_tarasowa_drewno",
+        "txt": "W modelu portalu deska drewniana wraz z montażem kosztuje bazowo 280 zł/m²: 95 zł pracy i 185 zł materiału. Porównaj konkretny gatunek, klasę, profil, sposób mocowania i zalecenia pielęgnacyjne. Zapytaj o zabezpieczenie powierzchni, przewidywane czynności konserwacyjne i warunki gwarancji."
+      },
+      {
+        "t": "Porównaj wariant kompozytowy",
+        "w": "deska_kompozytowa",
+        "txt": "Modelowa cena deski kompozytowej z montażem to 375 zł/m², w tym 110 zł pracy i 265 zł materiałów. Sprawdź rodzaj profilu, system klipsów i listew oraz wymagania producenta. Kompozyt także wymaga czyszczenia i przestrzegania instrukcji. Nie zakładaj identycznej odporności na nagrzewanie, plamy lub ścieranie dla wszystkich produktów."
+      },
+      {
+        "t": "Oddziel balustrady i elementy dodatkowe",
+        "w": "balustrada",
+        "txt": "Jeżeli potrzebna jest balustrada, ustal z fachowcem wymagania bezpieczeństwa i sposób montażu. Bazowa stawka 320 zł/mb dotyczy pracy, nie zakupu balustrady. Spisz także schody, profile, obróbki, dostawę, demontaż i ewentualne naprawy podłoża. Porównuj oferty o identycznym zakresie."
+      },
+      {
+        "t": "Policz porównywalny budżet dla 20 m²",
+        "w": null,
+        "txt": "Przy bazowych stawkach za sierpień 2026 r. drewno na nowej podkonstrukcji to 20 × (280 + 160) = 8800 zł, z czego 3400 zł przypada na pracę, a 5400 zł na materiały. Kompozyt to 20 × (375 + 160) = 10700 zł, w tym 3700 zł pracy i 7000 zł materiałów. Różnica wynosi 1900 zł. W Warszawie model daje odpowiednio 9920 i 11975 zł. Wybierz własne miasto w kalkulatorze; nie traktuj przykładu jako ceny ofertowej."
+      },
+      {
+        "t": "Porównaj koszt użytkowania i odbierz wykonanie",
+        "w": null,
+        "txt": "Zestaw ceny początkowe z przewidywanymi kosztami czyszczenia, konserwacji i wymiany elementów. Nie przyjmuj uniwersalnego okresu trwałości bez dokumentacji konkretnego produktu. Przy odbiorze sprawdź z wykonawcą zgodność z uzgodnionym systemem, stan powierzchni, wykończenie krawędzi, odprowadzenie wody i dokumenty gwarancyjne."
+      }
+    ],
+    "faq": [
+      [
+        "Czy kompozyt zawsze jest droższy od drewna?",
+        "Nie. Model porównuje określone stawki bazowe, a cena konkretnego produktu zależy od gatunku drewna, rodzaju kompozytu, systemu i dostawy."
+      ],
+      [
+        "Ile kosztuje taras 20 m² z legarami?",
+        "W modelu bazowym z sierpnia 2026 r. drewno kosztuje 8800 zł, a kompozyt 10700 zł. Kwoty nie obejmują fundamentów, zakupu balustrad i innych elementów dodatkowych."
+      ],
+      [
+        "Czy trzeba wymieniać wszystkie legary?",
+        "Decyzja zależy od stanu i zgodności istniejącej podkonstrukcji z wybranym systemem. Oceń to z fachowcem."
+      ],
+      [
+        "Czy kalkulator uwzględnia konserwację?",
+        "Nie. Kalkulator szacuje koszt montażu i materiałów w określonym zakresie. Koszt utrzymania oszacuj osobno według zaleceń producenta."
+      ],
+      [
+        "Czy można samodzielnie dobrać balustradę i podpory na podstawie kosztorysu?",
+        "Nie. Kosztorys nie zastępuje projektu ani sprawdzenia wymagań konstrukcyjnych i bezpieczeństwa."
+      ]
+    ]
   }
 ]
