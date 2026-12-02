@@ -824,5 +824,80 @@
         "Skorzystaj z kalkulatora instalacji wod-kan i wpisz liczbę punktów oraz montowanych urządzeń. Dodaj osobno koszt wyposażenia, prac wykończeniowych i robót niewchodzących w model."
       ]
     ]
+  },
+  {
+    "slug": "wymiana-starej-podlogi-krok-po-kroku",
+    "h1": "Wymiana starej podłogi krok po kroku",
+    "title": "Wymiana starej podłogi: demontaż, przygotowanie i koszt",
+    "desc": "Ile kosztuje wymiana starej podłogi? Demontaż, ocena podłoża, wyrównanie, montaż paneli i listew. Sprawdź etapy i stawki w miastach.",
+    "lede": "Cena ułożenia paneli nie jest ceną wymiany całej podłogi. Dopiero po zdjęciu starej okładziny można ocenić, czy podłoże wymaga naprawy. Rozdziel te prace w kosztorysie, żeby porównywać oferty na jednakowych zasadach.",
+    "czas": "P5D",
+    "opracowano": "2026-12",
+    "kosztWorkId": "demontaz_podlogi",
+    "wstep": "Poradnik dotyczy remontu istniejącej podłogi w mieszkaniu. Czas prac jest przykładowy i nie uwzględnia koniecznych przerw technologicznych przy rozległych naprawach. Stawki są orientacyjne; sposób przygotowania zależy od podłoża i wybranego systemu.",
+    "kroki": [
+      {
+        "t": "Zmierz pomieszczenie i sprawdź wysokość posadzki",
+        "w": null,
+        "txt": "Zapisz powierzchnię podłogi, obwód ścian i szerokość przejść bez listew. Sprawdź poziom sąsiednich pomieszczeń, prześwit pod drzwiami oraz planowaną grubość okładziny. W kosztorysie przyjmij rzeczywistą powierzchnię montażu, a w zamówieniu materiału osobno uwzględnij docinki i pełne opakowania."
+      },
+      {
+        "t": "Oceń starą okładzinę i ryzyko demontażu",
+        "w": null,
+        "txt": "Ustal, czy stara podłoga jest pływająca, klejona czy przybita. Przy nieznanych starych płytkach, klejach lub izolacjach nie szlifuj i nie krusz materiału przed fachową oceną ryzyka obecności substancji niebezpiecznych, w tym azbestu. Jeśli podłoże lub konstrukcja budzą wątpliwości, poproś specjalistę o ocenę przed rozpoczęciem prac."
+      },
+      {
+        "t": "Rozlicz demontaż jako osobną pozycję",
+        "w": "demontaz_podlogi",
+        "txt": "Uzgodnij, czy demontaż obejmuje listwy, starą okładzinę, podkład i pozostałości kleju. Stawka za zdjęcie paneli nie musi obejmować usunięcia klejonego parkietu, płytek ani skucia wylewki. Zabezpiecz przejścia i wyposażenie zgodnie z ustaleniami z ekipą. Wywóz i legalne zagospodarowanie odpadów sprawdź oddzielnie."
+      },
+      {
+        "t": "Sprawdź równość, wilgotność i stabilność podłoża",
+        "w": null,
+        "txt": "Po odsłonięciu posadzki poproś o ocenę jej stanu i pomiary według wymagań producenta nowej podłogi. Nie zakrywaj zawilgocenia, pęknięć ani ruchomych fragmentów. Przy podłożu drewnianym lub stropie o nieznanej nośności potrzebna może być osobna ocena konstrukcji. Dopiero po kontroli zatwierdź zakres napraw."
+      },
+      {
+        "t": "Zaplanuj wyrównanie tylko tam, gdzie jest potrzebne",
+        "w": "samopoziomujaca",
+        "txt": "Jeżeli stan podłoża i instrukcja systemu wymagają wyrównania, poproś o wycenę z podaniem powierzchni, grubości warstwy i materiału. Typowa stawka modelowa nie obejmuje dowolnej grubości ani napraw konstrukcyjnych. Przed montażem okładziny należy zachować wymagany czas schnięcia i sprawdzić parametry podłoża."
+      },
+      {
+        "t": "Wybierz nowe pokrycie i ustal koszt zakupu",
+        "w": "panele",
+        "txt": "Porównaj panele i deskę podłogową z uwzględnieniem warunków użytkowania oraz technologii montażu. Zapisz powierzchnię netto i osobno policz zapas według układu oraz instrukcji producenta. Sprawdź, czy w cenie są podkład, folia, profile przejściowe i dostawa. Stawka portalu zawiera modelowy koszt paneli, ale nie jest ofertą konkretnego sklepu."
+      },
+      {
+        "t": "Uwzględnij listwy i zakończenia",
+        "w": "listwy",
+        "txt": "Zmierz długość listew bez otworów drzwiowych i miejsc, gdzie ich nie będzie. Uzgodnij rodzaj listew, narożniki, zakończenia oraz ewentualne profile na przejściach. Listwy do podłogi pływającej nie powinny ograniczać jej ruchu; właściwą metodę montażu określa system producenta."
+      },
+      {
+        "t": "Porównaj końcowy koszt i odbierz podłogę",
+        "w": null,
+        "txt": "Sprawdź wykończenie przy ścianach i progach, działanie drzwi, stabilność listew oraz ewentualne uszkodzenia widocznej powierzchni. Zapisz usterki do poprawy. Porównaj rachunek z uzgodnionym zakresem i zachowaj dokumentację materiałów. Przykładowy model dla 20 m² i 17 m listew znajdziesz w kalkulatorze podłóg, gdzie możesz doliczyć demontaż oraz wyrównanie."
+      }
+    ],
+    "faq": [
+      [
+        "Czy demontaż jest w cenie układania paneli?",
+        "Nie w modelu naszego portalu: demontaż jest odrębną pozycją. Sprawdź, czy oferta ekipy obejmuje usunięcie podkładu, kleju i listew."
+      ],
+      [
+        "Czy każda wymiana wymaga masy samopoziomującej?",
+        "Nie. Potrzebę wyrównania ustala się po ocenie podłoża i wymagań wybranej okładziny."
+      ],
+      [
+        "Ile listew potrzeba do pokoju?",
+        "Zmierz ściany, odejmij otwory i miejsca bez listew, a następnie uwzględnij docinki i długości dostępnych elementów."
+      ],
+      [
+        "Czy można położyć nową podłogę na starej?",
+        "Tylko jeśli stan podłoża i wymagania wybranego systemu na to pozwalają. Trzeba sprawdzić także wysokość posadzki i przejścia."
+      ],
+      [
+        "Jak obliczyć budżet wymiany podłogi?",
+        "W kalkulatorze paneli podaj powierzchnię, listwy i miasto. Zaznacz potrzebny demontaż i wyrównanie, a osobno dolicz wydatki nieobjęte modelem."
+      ]
+    ]
   }
 ]
