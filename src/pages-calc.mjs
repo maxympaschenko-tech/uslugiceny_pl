@@ -12,6 +12,13 @@ const YEAR = Number(SITE.updated.slice(0, 4)) || new Date().getFullYear();
 export const CALCS = [
   {
     slug: 'panele-podlogowe',
+    relatedPrices: [
+      ['podlogi/montaz-paneli-podlogowych/', 'Montaż paneli podłogowych'],
+      ['podlogi/montaz-deski-podlogowej/', 'Montaż deski podłogowej'],
+      ['podlogi/montaz-listew-przypodlogowych/', 'Montaż listew przypodłogowych'],
+      ['podlogi/masa-samopoziomujaca/', 'Masa samopoziomująca'],
+      ['demontaz-i-wywoz/demontaz-starej-podlogi/', 'Demontaż starej podłogi'],
+    ],
     h1: 'Kalkulator paneli i deski podłogowej',
     title: `Kalkulator paneli podłogowych ${YEAR}: koszt montażu`,
     desc: 'Oblicz koszt paneli lub deski podłogowej, listew, demontażu starej podłogi i wyrównania podłoża. Porównaj robociznę i materiał w 10 miastach.',
@@ -684,6 +691,10 @@ export function calcPage({ c, cityOptions, W_JSON, CITY_MAP, sourceFlag }) {
   </div>
 
   ${(c.kontekst || []).map(([t, p]) => `<h2 style="margin-top:2.2rem">${t}</h2><p class="section-note">${p}</p>`).join('')}
+
+  ${c.relatedPrices?.length ? `<h2 style="margin-top:2.2rem">Sprawdź stawki jednostkowe</h2>
+  <p class="section-note">Poznaj podstawę kosztorysu: ceny robocizny i materiału, zakres prac oraz różnice między miastami.</p>
+  <div class="city-links">${c.relatedPrices.map(([path, label]) => `<a href="${R}${path}">${label}</a>`).join('')}</div>` : ''}
 
   <h2 style="margin-top:2.5rem">Częste pytania</h2>
   ${c.faq.map(([q, a]) => `<h3 style="margin:1.2rem 0 .3rem">${q}</h3><p class="section-note">${a}</p>`).join('')}
