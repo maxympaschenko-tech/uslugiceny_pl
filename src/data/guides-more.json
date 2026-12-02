@@ -1049,5 +1049,80 @@
         "Nie. Kosztorys nie zastępuje projektu ani sprawdzenia wymagań konstrukcyjnych i bezpieczeństwa."
       ]
     ]
+  },
+  {
+    "slug": "ile-kosztuje-fotowoltaika-4-6-10-kwp",
+    "h1": "Ile kosztuje fotowoltaika 4, 6 i 10 kWp? Jak porównać oferty",
+    "title": "Koszt fotowoltaiki 4, 6 i 10 kWp: porównanie budżetu",
+    "desc": "Porównaj modelowe ceny fotowoltaiki 4, 6 i 10 kWp, pracę i materiały, magazyn energii oraz zakres ofert. Kalkulator dla 10 miast Polski.",
+    "lede": "Porównywanie samej ceny za kWp nie wystarczy, gdy oferty obejmują różne urządzenia i prace. Zestaw trzy wielkości instalacji, oddziel koszty dodatkowe i sprawdź, które pozycje należy potwierdzić u instalatora.",
+    "czas": "PT30M",
+    "opracowano": "2026-12",
+    "kosztWorkId": "fotowoltaika",
+    "wstep": "Poradnik dotyczy przygotowania budżetu, a nie projektowania instalacji. Czas oznacza wstępne porównanie ofert. Wszystkie przykłady są modelowe i korzystają z bazy cen portalu skalibrowanej w sierpniu 2026 r.; nie są aktualnymi ofertami konkretnych firm. Nie odejmujemy dotacji ani nie prognozujemy zwrotu.",
+    "kroki": [
+      {
+        "t": "Ustal moc z instalatorem",
+        "w": null,
+        "txt": "Zbierz rachunki za energię i informacje o planowanych zmianach zużycia, np. ogrzewaniu elektrycznym lub samochodzie. Poproś fachowca o ocenę budynku, zacienienia, dostępnej powierzchni oraz możliwości przyłączenia. Moc w kWp oznacza znamionową moc szczytową, a nie roczną produkcję w kWh. Nie wybieraj mocy tylko dlatego, że większa instalacja ma atrakcyjniejszą cenę jednostkową."
+      },
+      {
+        "t": "Ustal wspólny zakres podstawowy",
+        "w": "fotowoltaika",
+        "txt": "Poproś o listę paneli, falownika, systemu mocowania, materiałów, prac instalacyjnych, uruchomienia i dokumentacji. Sprawdź, które elementy wchodzą w cenę i które wymagają osobnej pozycji. Baza portalu przyjmuje orientacyjnie 850 zł robocizny i 2650 zł materiałów na kWp. Nie gwarantuje to konkretnego modelu urządzenia ani kompletu prac w rzeczywistej ofercie."
+      },
+      {
+        "t": "Porównaj trzy moce na tej samej podstawie",
+        "w": null,
+        "txt": "Przy bazowej stawce 3500 zł/kWp instalacja 4 kWp kosztuje modelowo 14 000 zł (3400 zł pracy i 10 600 zł materiałów). Dla 6 kWp jest to 21 000 zł (5100 zł i 15 900 zł), a dla 10 kWp 35 000 zł (8500 zł i 26 500 zł). Model jest liniowy; rzeczywisty koszt jednostkowy może się zmieniać z powodu kosztów stałych, konfiguracji i dostępności urządzeń."
+      },
+      {
+        "t": "Uwzględnij miasto bez zmieniania zakresu",
+        "w": null,
+        "txt": "Dla Warszawy model daje 3845 zł/kWp, czyli 15 380 zł dla 4 kWp, 23 070 zł dla 6 kWp i 38 450 zł dla 10 kWp. Dla Białegostoku stawka modelowa wynosi 3334,40 zł/kWp, czyli około 13 338 zł, 20 006 zł i 33 344 zł. Różnica dotyczy współczynników regionalnych, a nie pomiaru aktualnych ofert w tych miastach."
+      },
+      {
+        "t": "Oddziel magazyn energii i dopłaty",
+        "w": null,
+        "txt": "Jeśli rozważasz magazyn energii, poproś o oddzielną wycenę zgodną z projektem i warunkami gwarancji. Do kalkulatora wpisz tylko koszt nieuwzględniony wcześniej w bazowej instalacji, np. dodatkowe urządzenie albo różnicę w cenie konfiguracji. Nie dodawaj całej wartości oferty, jeśli pokrywa się z modelem. Taką samą zasadę stosuj do pozostałych dodatkowych prac."
+      },
+      {
+        "t": "Sprawdź koszty przygotowania budynku",
+        "w": null,
+        "txt": "Ustal, czy potrzebne są naprawy dachu, dodatkowe prace elektryczne, zmiana miejsca urządzeń lub przebudowa rozdzielnicy. Nie szacuj bezpieczeństwa konstrukcji i instalacji na podstawie ceny. Zakres musi określić odpowiedni fachowiec. Porównuj kwoty na tej samej podstawie podatkowej, z informacją o kosztach transportu i odbioru."
+      },
+      {
+        "t": "Przygotuj porównanie ofert",
+        "w": null,
+        "txt": "Wypisz moc, całkowity koszt, cenę za kWp, zakres sprzętu, prace dodatkowe, warunki gwarancji i terminy. Dla każdego wariantu zaznacz, czego brakuje. W kalkulatorze wybierz miasto i moc, a następnie wpisz własne dodatkowe koszty. Wynik służy jako punkt odniesienia, nie dowód zawyżonej ceny. Zapisz założenia przed podpisaniem umowy."
+      },
+      {
+        "t": "Oddziel budżet inwestycji od jej opłacalności",
+        "w": null,
+        "txt": "Oszczędności zależą między innymi od produkcji energii, sposobu jej zużycia, taryfy i rozliczeń. Nie wyprowadzaj czasu zwrotu tylko z ceny instalacji. Poproś o jawne założenia prognozy i niezależnie sprawdź aktualne warunki ewentualnych programów wsparcia. Uzgodnij odbiór, dokumentację, serwis i obowiązki stron z wykonawcą."
+      }
+    ],
+    "faq": [
+      [
+        "Ile kosztuje fotowoltaika 6 kWp?",
+        "Przy bazowej stawce portalu z sierpnia 2026 r. jest to 21 000 zł bez dodatkowych kosztów. W Warszawie model daje 23 070 zł."
+      ],
+      [
+        "Czy 10 kWp zawsze kosztuje dwa razy więcej niż 5 kWp?",
+        "W prostym modelu liniowym tak, dla identycznych współczynników. W rzeczywistych ofertach koszt jednostkowy może być różny."
+      ],
+      [
+        "Czy w przykładzie jest magazyn energii?",
+        "Nie. Jego dodatkową cenę należy wpisać z własnej oferty, bez podwójnego naliczania urządzeń i prac."
+      ],
+      [
+        "Czy kalkulator oblicza liczbę paneli?",
+        "Nie. Moc oraz konfigurację należy ustalić z instalatorem po ocenie warunków budynku."
+      ],
+      [
+        "Czy wynik uwzględnia dotacje lub przewidywane rachunki?",
+        "Nie. To orientacyjny budżet inwestycyjny przed dotacjami i bez prognozy produkcji lub oszczędności."
+      ]
+    ]
   }
 ]
