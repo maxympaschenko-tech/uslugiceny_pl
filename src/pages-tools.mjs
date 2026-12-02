@@ -472,9 +472,10 @@ export function sezonowoscPage() {
 
 export function porownajMiastaPage({ works, categories, units, cities, unitPrice, turnkeyPerM2, levels }) {
   const dane = Object.fromEntries(
-    works.map((w) => [w.id, { name: w.name, cat: w.cat, unit: units[w.unit].name, labour: w.labour, material: w.material, perCm: !!w.perCm }])
+    works.map((w) => [w.id, { name: w.name, cat: w.cat, unit: units[w.unit].name + (w.perCm ? ' (5 cm)' : ''), unitId: w.unit + (w.perCm ? '-5cm' : ''), labour: w.labour, material: w.material, perCm: !!w.perCm }])
   );
   const opcje = cities.map((c) => ({ v: c.slug, t: c.name }));
+  const standardy = levels.map(l => ({ v: l.id, t: l.name, sel: l.id === 'standard' }));
   return layout({
     title: `Porównanie cen remontu w dwóch miastach ${YEAR}`,
     description: 'Zestaw dwa miasta obok siebie i zobacz, o ile różnią się stawki robót remontowych, pozycja po pozycji.',
@@ -493,11 +494,31 @@ export function porownajMiastaPage({ works, categories, units, cities, unitPrice
         ${select({ name: 'a', label: 'Pierwsze miasto', options: opcje.map((o, i) => ({ ...o, sel: i === 0 })) })}
         ${select({ name: 'b', label: 'Drugie miasto', options: opcje.map((o) => ({ ...o, sel: o.v === 'lodz' })) })}
       </div>
+      <div class="fields-2">
+        ${field({ name: 'area', label: 'Powierzchnia mieszkania', value: 50, min: 10, max: 1000, step: 1, suffix: 'm²' })}
+        ${select({ name: 'level', label: 'Standard remontu mieszkania', options: standardy })}
+      </div>
     </form>
-    <div class="total"><span class="t-label">Różnica dla remontu 50 m²</span><span class="t-val" data-roznica role="status" aria-live="polite" aria-atomic="true">—</span></div>
+    <div class="sheet-actions"><button type="button" id="city-swap">Zamień miasta</button><button type="button" data-copy>Kopiuj link do porównania</button><button type="button" data-print>Drukuj</button></div>
+    <div class="total"><span class="t-label" data-area-label>Różnica dla remontu 50 m²</span><span class="t-val" data-roznica role="status" aria-live="polite" aria-atomic="true">—</span></div>
     <p class="range-note" data-podsumowanie></p>
+    <div class="cards city-comparison-summary">
+      <div class="card"><h3 data-city-a>Pierwsze miasto</h3><p class="big" data-budget-a>—</p><p data-unit-a></p></div>
+      <div class="card"><h3 data-city-b>Drugie miasto</h3><p class="big" data-budget-b>—</p><p data-unit-b></p></div>
+      <div class="card"><h3>Różnica kwotowa</h3><p class="big" data-budget-delta>—</p><p>Przy tym samym metrażu i standardzie.</p></div>
+    </div>
+    <p class="section-note">Modelowe koszty remontu według bazy ${SITE.updated}, nie oferty wykonawców. Standard i metraż dotyczą wyłącznie powyższego budżetu; stawki jednostkowe poniżej są w wariancie standardowym.</p>
   </div>
 
+  <div class="panel" style="margin-top:1.6rem">
+    <h2>Porównaj stawki konkretnych robót</h2>
+    <label class="field"><span class="f-label">Szukaj usługi</span><span class="f-input"><input type="search" id="city-price-search" placeholder="np. montaż paneli" autocomplete="off"></span></label>
+    <div class="fields-2">
+      <label class="field"><span class="f-label">Kategoria</span><span class="f-input"><select id="city-price-category"><option value="">Wszystkie</option>${categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}</select></span></label>
+      <label class="field"><span class="f-label">Jednostka</span><span class="f-input"><select id="city-price-unit"><option value="">Wszystkie</option>${Object.entries(units).map(([id,u]) => `<option value="${id}">${u.name}</option>`).join('')}<option value="m2-5cm">m² (wylewka 5 cm)</option></select></span></label>
+    </div>
+    <p class="range-note" id="city-price-count" role="status" aria-live="polite"></p>
+  </div>
   <div id="tabela" style="margin-top:1.6rem"></div>
   <h2 style="margin-top:2.5rem">Najczęstsze pytania</h2>
   <h3 style="margin:1.2rem 0 .3rem">Dlaczego ceny remontu różnią się między miastami?</h3>
@@ -534,33 +555,54 @@ const POD_KLUCZ = ${JSON.stringify(
     const cm = w.perCm ? 5 : 1;
     return w.labour * coef + w.material * cm * (1 + (coef - 1) * 0.2);
   };
-  bindForm(f, () => {
+  const search = document.getElementById('city-price-search');
+  const category = document.getElementById('city-price-category');
+  const unit = document.getElementById('city-price-unit');
+  const norm = value => String(value).toLocaleLowerCase('pl-PL').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/ł/g, 'l');
+  function render(){
     const v = readForm(f);
+    const tokens = norm(search.value.trim()).split(/\\s+/).filter(Boolean);
+    let count = 0;
     const [ca, na] = CITIES[v.a], [cb, nb] = CITIES[v.b];
     let html = '';
     for (const k of KAT){
-      const poz = Object.values(D).filter(w => w.cat === k.id);
+      if (category.value && category.value !== k.id) continue;
+      const poz = Object.values(D).filter(w => w.cat === k.id && (!unit.value || w.unitId === unit.value) && tokens.every(t => norm(w.name + ' ' + k.name).includes(t)));
+      count += poz.length;
       if (!poz.length) continue;
       html += '<h2 style="margin-top:1.6rem">' + k.name + '</h2><div class="board-wrap"><table class="board"><thead><tr>' +
-        '<th data-sort="off">Robota</th><th>' + na + '</th><th>' + nb + '</th><th>Różnica</th></tr></thead><tbody>';
+        '<th data-sort="off">Robota</th><th>' + na + ' (zł)</th><th>' + nb + ' (zł)</th><th>Różnica (zł)</th><th>Różnica (%)</th></tr></thead><tbody>';
       for (const w of poz){
         const a = cena(w, ca), b = cena(w, cb);
-        const d = Math.round((b / a - 1) * 100);
+        const d = a > 0 ? Math.round((b / a - 1) * 100) : 0;
+        const diff = Math.round(b - a);
         const kl = d > 0 ? 'up' : d < 0 ? 'down' : '';
         html += '<tr><td>' + w.name + ' <span class="qty">' + w.unit + '</span></td>' +
           '<td class="num">' + F(R(a)) + '</td><td class="num">' + F(R(b)) + '</td>' +
-          '<td class="num delta ' + kl + '">' + (d > 0 ? '+' : '') + d + '%</td></tr>';
+          '<td class="num" data-v="' + (b-a) + '">' + (diff > 0 ? '+' : '') + F(diff) + '</td>' +
+          '<td class="num delta ' + kl + '" data-v="' + d + '">' + (d > 0 ? '+' : '') + d + '%</td></tr>';
       }
       html += '</tbody></table></div>';
     }
-    tab.innerHTML = html;
+    tab.innerHTML = html || '<p class="section-note">Brak wyników. Zmień filtry lub wpisz inną nazwę.</p>';
+    document.getElementById('city-price-count').textContent = 'Liczba wyników: ' + count;
+    tab.querySelectorAll('table.board').forEach(bindSort);
     const roznicaRobocizny = Math.round((cb / ca - 1) * 100);
     // Sam procent nic nie mowi: przeliczamy go na remont mieszkania 50 m2
     // i na jedna typowa pozycje, zeby roznica miala skale.
-    const zaM2a = POD_KLUCZ[v.a] ? POD_KLUCZ[v.a].standard : 0;
-    const zaM2b = POD_KLUCZ[v.b] ? POD_KLUCZ[v.b].standard : 0;
-    const remontA = Math.round(zaM2a * 50);
-    const remontB = Math.round(zaM2b * 50);
+    const area = v.area || 0;
+    const zaM2a = POD_KLUCZ[v.a]?.[v.level] || 0;
+    const zaM2b = POD_KLUCZ[v.b]?.[v.level] || 0;
+    const remontA = Math.round(zaM2a * area);
+    const remontB = Math.round(zaM2b * area);
+    document.querySelector('[data-area-label]').textContent = 'Różnica dla remontu ' + F(area) + ' m²';
+    document.querySelector('[data-city-a]').textContent = na;
+    document.querySelector('[data-city-b]').textContent = nb;
+    document.querySelector('[data-budget-a]').textContent = remontA ? F(remontA) + ' zł' : '—';
+    document.querySelector('[data-budget-b]').textContent = remontB ? F(remontB) + ' zł' : '—';
+    document.querySelector('[data-unit-a]').textContent = F(zaM2a) + ' zł/m²';
+    document.querySelector('[data-unit-b]').textContent = F(zaM2b) + ' zł/m²';
+    document.querySelector('[data-budget-delta]').textContent = remontA && remontB ? F(Math.abs(remontB-remontA)) + ' zł' : '—';
     const maDane = remontA > 0 && remontB > 0;
     const roznica = maDane ? Math.round((remontB / remontA - 1) * 100) : null;
     document.querySelector('[data-roznica]').textContent = roznica === null
@@ -575,10 +617,19 @@ const POD_KLUCZ = ${JSON.stringify(
         ? 'Oba miasta mają ten sam współczynnik stawek, więc kwoty wychodzą identyczne.'
         : 'Stawki ' + gdzieB + ' są ' + (roznicaRobocizny > 0 ? 'wyższe' : 'niższe') +
           ' niż ' + gdzieA + ' o ' + Math.abs(roznicaRobocizny) +
-          '% w robociźnie. W praktyce: remont mieszkania 50 m² kosztuje ' +
+          '% w robociźnie. W modelu remont mieszkania ' + F(area) + ' m² kosztuje ' +
           F(remontA) + ' zł ' + gdzieA + ' i ' + F(remontB) + ' zł ' + gdzieB +
           ', czyli różnica ' + F(Math.abs(remontB - remontA)) + ' zł przy tym samym zakresie.';
+  }
+  bindForm(f, render);
+  search.addEventListener('input', render);
+  category.addEventListener('change', render);
+  unit.addEventListener('change', render);
+  document.getElementById('city-swap').addEventListener('click', () => {
+    const a = f.elements.a.value; f.elements.a.value = f.elements.b.value; f.elements.b.value = a;
+    f.elements.a.dispatchEvent(new Event('change', { bubbles: true }));
   });
+  bindSheetActions(f.closest('.panel'));
 })();`,
   });
 }
