@@ -28,7 +28,19 @@ html('index.html', [
   ['class="home-media-guides"', 'ilustrowanej galerii poradników'],
   ['class="home-media-categories"', 'ilustrowanej galerii usług'],
 ]);
-html('uslugi/index.html');
+html('uslugi/index.html', [
+  ['id="service-filter"', 'wyszukiwarki usług'],
+  ['id="service-filter-status"', 'licznika wyników usług'],
+]);
+html('kalkulatory/index.html', [
+  ['/kalkulator/panele-podlogowe/', 'odnośnika do kalkulatora podłóg'],
+]);
+html('kalkulator/panele-podlogowe/index.html', [
+  ['name="finish"', 'wyboru okładziny'],
+  ['name="trim"', 'długości listew'],
+  ['name="demont"', 'opcji demontażu'],
+  ['name="poziom"', 'opcji wyrównania podłoża'],
+]);
 html('poradnik/index.html', [
   ['class="guide-topics"', 'nawigacji tematycznej'],
   ['class="guide-topic-cards"', 'kart tematycznych'],
