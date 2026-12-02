@@ -13,6 +13,7 @@ const R = SITE.root;
 // nie zmienia się automatycznie 1 stycznia bez nowych źródeł.
 const YEAR = Number(SITE.updated.slice(0, 4)) || new Date().getFullYear();
 const MEDIA_PORADNIKI = {
+  "wymiana-starej-podlogi-krok-po-kroku": { alt: "Wymiana starej podłogi — demontaż, podłoże i montaż", caption: "Trzy etapy wymiany podłogi rozliczane oddzielnie." },
   "instalacja-wodno-kanalizacyjna-krok-po-kroku": { alt: "Instalacja wod-kan — plan urządzeń, przyłącza i odbiór", caption: "Trzy etapy organizacji prac: plan, instalacja i kontrola przed zakryciem." },
   "montaz-listew-przypodlogowych-krok-po-kroku": { alt: "Montaż listew przypodłogowych — schemat prac", caption: "Mocowanie do ściany i ochrona szczeliny dylatacyjnej." },
   "wymiana-silikonu-w-lazience-krok-po-kroku": { alt: "Wymiana silikonu w łazience — schemat prac", caption: "Usunięcie starej spoiny i nowa elastyczna fuga." },
@@ -59,6 +60,7 @@ const fotoPoradnika = p => {
 
 // Przejścia tematyczne, zamiast odnośników do łazienki pod każdym poradnikiem.
 const NARZEDZIA_PORADNIKA = {
+  "wymiana-starej-podlogi-krok-po-kroku": [["kalkulator/panele-podlogowe/", "Kalkulator wymiany podłogi"], ["uslugi/podlogi/", "Cennik robót podłogowych"]],
   "instalacja-wodno-kanalizacyjna-krok-po-kroku": [["kalkulator/instalacja-wod-kan/", "Kalkulator hydrauliki"], ["uslugi/hydraulika/", "Cennik hydrauliki"]],
   "montaz-listew-przypodlogowych-krok-po-kroku": [["kalkulator/panele-podlogowe/", "Kalkulator paneli i listew"], ["uslugi/podlogi/", "Cennik robót podłogowych"], ["kalkulator/pokoj/", "Kalkulator remontu pokoju"]],
   "wymiana-silikonu-w-lazience-krok-po-kroku": [["uslugi/plytki-i-hydroizolacja/", "Cennik płytek i uszczelnień"], ["kalkulator/lazienka/", "Kalkulator remontu łazienki"]],
