@@ -39,6 +39,7 @@ export const GUIDE_GROUPS = [
     "slugs": [
       "wylewka-cementowa-krok-po-kroku",
       "ukladanie-paneli-podlogowych-krok-po-kroku",
+      "wymiana-starej-podlogi-krok-po-kroku",
       "cyklinowanie-parkietu-i-lakierowanie-krok-po-kroku",
       "montaz-listew-przypodlogowych-krok-po-kroku",
       "montaz-drzwi-wewnetrznych-krok-po-kroku",
