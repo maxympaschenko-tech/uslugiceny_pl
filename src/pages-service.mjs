@@ -96,7 +96,7 @@ const KALKULATORY = {
   elewacja: [['ocieplenie-elewacji', 'kalkulatorze ocieplenia elewacji']],
   teren:    [['kostka-brukowa', 'kalkulatorze kostki brukowej'], ['ogrodzenie', 'kalkulatorze ogrodzenia']],
   dach:     [['dach', 'kalkulatorze dachu']],
-  balkon:   [['balkon', 'kalkulatorze remontu balkonu']],
+  balkon:   [['balkon', 'kalkulatorze remontu balkonu'], ['taras', 'kalkulatorze tarasu']],
   okna:     [['wymiana-okien', 'kalkulatorze wymiany okien']],
   instalacje: [['klimatyzacja', 'kalkulatorze klimatyzacji i wentylacji']],
 };
@@ -108,6 +108,11 @@ const PODLOGA_WYBOR = {
   demontaz_podlogi: { demont: '1' },
   samopoziomujaca: { poziom: '1' },
 };
+const TARAS_WYBOR = {
+  konstrukcja_tarasu: { konstrukcja: '1' },
+  deska_kompozytowa: { material: 'kompozyt' },
+  deska_tarasowa_drewno: { material: 'drewno' },
+};
 const doKalkulatora = (catId, work = null, city = null) => {
   const exact = work && Object.hasOwn(PODLOGA_WYBOR, work.id);
   const l = exact ? [KALKULATOR_PODLOGI, ...(KALKULATORY[catId] || [])] : (KALKULATORY[catId] || []);
@@ -118,6 +123,9 @@ const doKalkulatora = (catId, work = null, city = null) => {
       if (city) params.set('city', city.slug);
       if (slug === KALKULATOR_PODLOGI[0] && exact) {
         for (const [key, value] of Object.entries(PODLOGA_WYBOR[work.id])) params.set(key, value);
+      }
+      if (slug === 'taras' && work && Object.hasOwn(TARAS_WYBOR, work.id)) {
+        for (const [key, value] of Object.entries(TARAS_WYBOR[work.id])) params.set(key, value);
       }
       const query = params.toString().replace(/&/g, '&amp;');
       return `<a href="${R}kalkulator/${slug}/${query ? '?' + query : ''}">${nazwa}</a>`;
@@ -644,6 +652,7 @@ export function categoryPage({ cat, works, units, unitPrice, podlinkuj = (x) => 
   <h1>${ikona(cat.id)} ${cat.name}</h1>
   <p class="lede">${cat.lead}</p>
   ${grafikaKategorii(cat)}
+  ${cat.id === 'balkon' ? `<p class="krok-cena">Porównaj drewno i kompozyt: <a href="${R}kalkulator/taras/">oblicz koszt tarasu</a> wraz z legarami.</p>` : ''}
   ${cat.id === 'walls' ? `<p class="krok-cena">Planujesz sufit podwieszany lub ściankę działową? <a href="${R}kalkulator/zabudowa-gk/">Oblicz koszt zabudowy GK</a> z wykończeniem.</p>` : ''}
   ${cat.id === 'demont' ? `<p class="krok-cena">Planujesz rozbiórkę przed remontem? <a href="${R}kalkulator/demontaz-i-wywoz-gruzu/">Oblicz koszt demontażu i wywozu gruzu</a> w wybranym mieście.</p>` : ''}
   ${cat.id === 'plumbing' ? `<p class="krok-cena">Planujesz prace hydrauliczne? <a href="${R}kalkulator/instalacja-wod-kan/">Oblicz koszt instalacji wod-kan i montażu urządzeń</a> w wybranym mieście.</p>` : ''}
