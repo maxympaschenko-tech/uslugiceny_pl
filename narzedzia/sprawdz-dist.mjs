@@ -162,6 +162,7 @@ for (const slug of ['instalacja-wod-kan', 'instalacja-elektryczna', 'panele-podl
   ]);
 }
 const calculatorGuidePairs = {
+  'taras': ['taras-drewniany-czy-kompozytowy'],
   'instalacja-wod-kan': ['instalacja-wodno-kanalizacyjna-krok-po-kroku', 'remont-lazienki-krok-po-kroku', 'remont-kuchni-krok-po-kroku'],
   'instalacja-elektryczna': ['jak-wycenic-instalacje-elektryczna', 'instalacja-elektryczna-krok-po-kroku', 'wykonczenie-mieszkania-krok-po-kroku'],
   'panele-podlogowe': ['wymiana-starej-podlogi-krok-po-kroku', 'ukladanie-paneli-podlogowych-krok-po-kroku', 'montaz-listew-przypodlogowych-krok-po-kroku'],
