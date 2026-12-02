@@ -110,7 +110,16 @@ html('kalkulator/modernizacja-ogrzewania/index.html', [
 ]);
 html('poradnik/modernizacja-ogrzewania-krok-po-kroku/index.html', [['/kalkulator/modernizacja-ogrzewania/', 'kalkulatora ogrzewania']]);
 html('uslugi/instalacje-i-klimatyzacja/index.html', [['/kalkulator/modernizacja-ogrzewania/', 'kalkulatora ogrzewania']]);
+html('kalkulator/fotowoltaika/index.html', [
+  ...['power','equipment'].map(name => ['name="' + name + '"', 'pola ' + name]),
+  ['data-combined-total', 'budżetu dodatkowych kosztów'],
+  ['Budżet z dodatkowymi kosztami', 'etykiety budżetu PV'],
+  ['class="calc-city-example"', 'przykładów miejskich'],
+  ['/instalacje-i-klimatyzacja/instalacja-fotowoltaiczna/', 'cennika PV'],
+]);
+html('poradnik/modernizacja-ogrzewania-krok-po-kroku/index.html', [['/kalkulator/fotowoltaika/', 'kalkulatora PV']]);
 html('kalkulatory/index.html', [
+  ['/kalkulator/fotowoltaika/', 'odnośnika do kalkulatora PV'],
   ['/kalkulator/modernizacja-ogrzewania/', 'odnośnika do kalkulatora ogrzewania'],
   ['/kalkulator/taras/', 'odnośnika do kalkulatora tarasu'],
   ['/kalkulator/zabudowa-gk/', 'odnośnika do kalkulatora GK'],
