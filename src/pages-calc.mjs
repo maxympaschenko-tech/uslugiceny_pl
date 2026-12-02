@@ -11,6 +11,59 @@ const YEAR = Number(SITE.updated.slice(0, 4)) || new Date().getFullYear();
 
 export const CALCS = [
   {
+    slug: 'instalacja-wod-kan',
+    h1: 'Kalkulator kosztów hydrauliki i instalacji wodno-kanalizacyjnej',
+    title: `Kalkulator hydrauliki ${YEAR}: koszt instalacji wod-kan`,
+    desc: 'Oblicz koszt punktów wod-kan, montażu WC, wanny, kabiny, umywalki, baterii i grzejników w 10 miastach Polski.',
+    lede: 'Wpisz liczbę nowych lub przenoszonych punktów oraz urządzeń do zamontowania. Porównaj koszt robocizny i materiałów instalacyjnych według miasta.',
+    relatedPrices: [
+      ['hydraulika/punkt-wodno-kanalizacyjny/', 'Punkt wodno-kanalizacyjny'],
+      ['hydraulika/montaz-wanny-z-obudowa/', 'Montaż wanny z obudową'],
+      ['hydraulika/montaz-kabiny-prysznicowej/', 'Montaż kabiny prysznicowej'],
+      ['hydraulika/montaz-odplywu-liniowego/', 'Montaż odpływu liniowego'],
+      ['hydraulika/montaz-wc-ze-stelazem/', 'Montaż WC ze stelażem'],
+      ['hydraulika/montaz-umywalki/', 'Montaż umywalki'],
+      ['hydraulika/montaz-baterii/', 'Montaż baterii'],
+      ['hydraulika/podlaczenie-pralki/', 'Podłączenie pralki'],
+      ['hydraulika/montaz-grzejnika/', 'Montaż grzejnika'],
+    ],
+    kontekst: [
+      ['Punkty wod-kan a montaż urządzeń', 'Punkt wodno-kanalizacyjny oznacza przygotowanie podejścia instalacyjnego, a biały montaż to osadzenie i podłączenie urządzenia. Przy wymianie armatury bez przenoszenia podejść pozostaw liczbę nowych punktów na zero. Ustal z wykonawcą, jak liczy podejścia do poszczególnych urządzeń.'],
+      ['Co jest w cenie materiałów', 'Model uwzględnia materiał instalacyjny przy punktach wod-kan. Pozostałe pozycje w tym kalkulatorze to stawki robocizny. Zakup ceramiki, kabiny, wanny, baterii, grzejnika, zaworów i innych elementów należy budżetować osobno, jeśli nie są ujęte w ofercie.'],
+      ['Jak porównać oferty', 'Sprawdź, czy montaż kabiny obejmuje odpływ, a montaż umywalki baterię. Nie wpisuj ponownie prac już ujętych w innej pozycji. Ustal także zakres prób szczelności, odtworzenia ścian, hydroizolacji i wywozu odpadów. Te prace nie są osobno liczone w formularzu.'],
+    ],
+    faq: [
+      ['Czy kalkulator obejmuje zakup armatury?', 'Nie. Pozycje białego montażu dotyczą robocizny. Materiały instalacyjne są szacowane tylko przy punktach wodno-kanalizacyjnych.'],
+      ['Czy można policzyć sam montaż WC?', 'Tak. Pozostaw jedną sztukę WC ze stelażem, a pozostałe ilości ustaw na zero. To stawka dla zakresu ze stelażem, nie dla każdego rodzaju toalety.'],
+      ['Czy ceny są wiążącą ofertą hydraulika?', 'Nie. Są orientacyjnym modelem portalu. Ostateczna cena zależy od istniejącej instalacji, odległości od pionu, urządzeń i zakresu uzgodnionego z wykonawcą.'],
+    ],
+    fields: (opts) => `
+      ${select({ name: 'city', label: 'Miasto', options: opts })}
+      <p class="group-title">Instalacja i montaż urządzeń</p>
+      ${field({ name: 'punkty', label: 'Punkty wodno-kanalizacyjne', value: 4, min: 0, max: 500, step: 1, suffix: 'szt.' })}
+      ${field({ name: 'wanny', label: 'Wanny z obudową', value: 0, min: 0, max: 500, step: 1, suffix: 'szt.' })}
+      ${field({ name: 'kabiny', label: 'Kabiny prysznicowe', value: 1, min: 0, max: 500, step: 1, suffix: 'szt.' })}
+      ${field({ name: 'odplywy', label: 'Odpływy liniowe', value: 0, min: 0, max: 500, step: 1, suffix: 'szt.' })}
+      ${field({ name: 'wc', label: 'WC ze stelażem', value: 1, min: 0, max: 500, step: 1, suffix: 'szt.' })}
+      ${field({ name: 'umywalki', label: 'Umywalki', value: 1, min: 0, max: 500, step: 1, suffix: 'szt.' })}
+      ${field({ name: 'baterie', label: 'Baterie montowane osobno', value: 2, min: 0, max: 500, step: 1, suffix: 'szt.' })}
+      ${field({ name: 'pralki', label: 'Podłączenia pralek', value: 0, min: 0, max: 500, step: 1, suffix: 'szt.' })}
+      ${field({ name: 'grzejniki', label: 'Grzejniki', value: 0, min: 0, max: 500, step: 1, suffix: 'szt.' })}
+      <p class="section-note">Nie dubluj prac zawartych w innej pozycji. Zakup urządzeń rozlicz osobno.</p>`,
+    logic: `
+      add('punkt_wod_kan', v.punkty || 0);
+      add('montaz_wanny', v.wanny || 0);
+      add('montaz_kabiny', v.kabiny || 0);
+      add('odplyw_liniowy', v.odplywy || 0);
+      add('montaz_wc', v.wc || 0);
+      add('montaz_umywalki', v.umywalki || 0);
+      add('montaz_baterii', v.baterie || 0);
+      add('podlaczenie_pralki', v.pralki || 0);
+      add('grzejnik', v.grzejniki || 0);
+      window.__area = 0;
+      window.__sub = F(v.punkty || 0) + ' punktów wod-kan · kosztorys hydrauliki';`,
+  },
+  {
     slug: 'instalacja-elektryczna',
     h1: 'Kalkulator kosztów instalacji elektrycznej',
     title: `Kalkulator instalacji elektrycznej ${YEAR}: koszt elektryka`,
@@ -807,6 +860,7 @@ const GRUPY = [
       ['plytki', 'Układanie płytek', 'Podłoga i ściany osobno, format wielkoformatowy, hydroizolacja.'],
       ['panele-podlogowe', 'Panele i deska podłogowa', 'Powierzchnia, listwy, demontaż i wyrównanie podłoża, z wyborem rodzaju okładziny.'],
       ['instalacja-elektryczna', 'Instalacja elektryczna', 'Punkty, bruzdy, rozdzielnica, lampy i ogrzewanie podłogowe.'],
+      ['instalacja-wod-kan', 'Hydraulika i instalacja wod-kan', 'Punkty wodno-kanalizacyjne, biały montaż i podłączenie urządzeń.'],
       ['wylewka', 'Wylewka podłogowa', 'Powierzchnia i grubość dają objętość zaprawy i liczbę worków.'],
       ['wymiana-okien', 'Wymiana okien', 'Montaż liczony za metr obwodu ramy, z ciepłym montażem.'],
     ],
