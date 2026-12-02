@@ -13,6 +13,7 @@ const R = SITE.root;
 // nie zmienia się automatycznie 1 stycznia bez nowych źródeł.
 const YEAR = Number(SITE.updated.slice(0, 4)) || new Date().getFullYear();
 const MEDIA_PORADNIKI = {
+  "taras-drewniany-czy-kompozytowy": { alt: "Taras drewniany i kompozytowy — porównanie kosztu 20 m²", caption: "Przykładowe stawki bazowe z sierpnia 2026 r., z podkonstrukcją." },
   "jak-wycenic-instalacje-elektryczna": { alt: "Kosztorys elektryki — punkty, rozdzielnica, oprawy i prace dodatkowe", caption: "Cztery grupy kosztów do porównania w ofertach." },
   "wymiana-starej-podlogi-krok-po-kroku": { alt: "Wymiana starej podłogi — demontaż, podłoże i montaż", caption: "Trzy etapy wymiany podłogi rozliczane oddzielnie." },
   "instalacja-wodno-kanalizacyjna-krok-po-kroku": { alt: "Instalacja wod-kan — plan urządzeń, przyłącza i odbiór", caption: "Trzy etapy organizacji prac: plan, instalacja i kontrola przed zakryciem." },
@@ -61,6 +62,7 @@ const fotoPoradnika = p => {
 
 // Przejścia tematyczne, zamiast odnośników do łazienki pod każdym poradnikiem.
 const NARZEDZIA_PORADNIKA = {
+  "taras-drewniany-czy-kompozytowy": [["kalkulator/taras/", "Kalkulator kosztów tarasu"], ["uslugi/balkony-i-tarasy/", "Cennik balkonów i tarasów"]],
   "jak-wycenic-instalacje-elektryczna": [["kalkulator/instalacja-elektryczna/", "Kalkulator instalacji elektrycznej"], ["uslugi/elektryka/", "Cennik elektryki"]],
   "wymiana-starej-podlogi-krok-po-kroku": [["kalkulator/panele-podlogowe/", "Kalkulator wymiany podłogi"], ["uslugi/podlogi/", "Cennik robót podłogowych"]],
   "instalacja-wodno-kanalizacyjna-krok-po-kroku": [["kalkulator/instalacja-wod-kan/", "Kalkulator hydrauliki"], ["uslugi/hydraulika/", "Cennik hydrauliki"]],
