@@ -35,6 +35,17 @@ html('uslugi/index.html', [
 html('kalkulatory/index.html', [
   ['/kalkulator/panele-podlogowe/', 'odnośnika do kalkulatora podłóg'],
   ['/kalkulator/instalacja-elektryczna/', 'odnośnika do kalkulatora instalacji elektrycznej'],
+  ['/kalkulator/instalacja-wod-kan/', 'odnośnika do kalkulatora hydrauliki'],
+]);
+html('kalkulator/instalacja-wod-kan/index.html', [
+  ...['punkty', 'wanny', 'kabiny', 'odplywy', 'wc', 'umywalki', 'baterie', 'pralki', 'grzejniki'].map(name => ['name="' + name + '"', 'pola ' + name]),
+  ['/hydraulika/punkt-wodno-kanalizacyjny/', 'odnośnika do cennika punktów wod-kan'],
+]);
+html('uslugi/hydraulika/index.html', [
+  ['/kalkulator/instalacja-wod-kan/', 'kalkulatora hydrauliki'],
+]);
+html('hydraulika/punkt-wodno-kanalizacyjny/warszawa/index.html', [
+  ['/kalkulator/instalacja-wod-kan/?city=warszawa', 'kalkulatora z wybranym miastem'],
 ]);
 html('kalkulator/instalacja-elektryczna/index.html', [
   ['name="punkty"', 'liczby punktów'],
