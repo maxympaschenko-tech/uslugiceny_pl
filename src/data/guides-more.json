@@ -749,5 +749,80 @@
         "https://www.atlas.com.pl/produkt/primer/"
       ]
     ]
+  },
+  {
+    "slug": "instalacja-wodno-kanalizacyjna-krok-po-kroku",
+    "h1": "Instalacja wodno-kanalizacyjna krok po kroku",
+    "title": "Instalacja wod-kan: kolejność prac, odbiór i koszty",
+    "desc": "Jak zaplanować wymianę instalacji wodno-kanalizacyjnej w mieszkaniu: punkty, podejścia, próby szczelności, biały montaż i kosztorys.",
+    "lede": "Przesunięcie umywalki lub WC wydaje się prostą zmianą na rzucie mieszkania. Dopiero po sprawdzeniu pionów i dostępnej przestrzeni wiadomo, ile prac naprawdę wymaga. Zaplanuj zakres przed zakupem płytek.",
+    "czas": "P5D",
+    "opracowano": "2026-12",
+    "kosztWorkId": "punkt_wod_kan",
+    "wstep": "Poradnik dotyczy planowania i odbioru prac przez inwestora. Nie zastępuje projektu instalacji ani oględzin wykonawcy. Ceny pochodzą z orientacyjnej bazy portalu; rzeczywisty czas zależy od zakresu i warunków budynku.",
+    "kroki": [
+      {
+        "t": "Zrób listę urządzeń i przyłączy",
+        "w": null,
+        "txt": "Zanotuj modele wanny, kabiny, WC, umywalki, baterii i sprzętu AGD. Zaznacz na rzucie, które urządzenia pozostają na dotychczasowym miejscu, a które będą przenoszone. Wymiary i wymagania przyłączeniowe sprawdź w dokumentacji konkretnych produktów, zanim ekipa przygotuje podejścia."
+      },
+      {
+        "t": "Ustal stan istniejącej instalacji",
+        "w": null,
+        "txt": "Poproś hydraulika o sprawdzenie dostępności zaworów, pionów i podejść oraz stanu przewodów. W budynku wielorodzinnym ustal z administracją, które elementy należą do części wspólnych i czy konieczne są uzgodnienia lub przerwa w dostawie wody. Nie zakładaj, że całą instalację można przesunąć bez ograniczeń."
+      },
+      {
+        "t": "Uzgodnij zakres i cenę punktów wod-kan",
+        "w": "punkt_wod_kan",
+        "txt": "Porównuj oferty dla tej samej liczby punktów i takiego samego zakresu. Ustal, czy cena zawiera materiały instalacyjne, przygotowanie bruzd, przyłącza oraz próbę szczelności. Przy przenoszeniu urządzenia poproś o odrębną wycenę dodatkowych prac i napraw powierzchni. Trasy i dobór przewodów pozostaw wykonawcy."
+      },
+      {
+        "t": "Zaplanuj odpływ oraz dostęp serwisowy",
+        "w": "odplyw_liniowy",
+        "txt": "Jeśli przewidujesz prysznic bez brodzika, sprawdź z wykonawcą dostępną wysokość warstw podłogowych oraz możliwość wykonania odpływu i uszczelnienia. Ustal dostęp do syfonów, zaworów oraz rewizji. Nie zamawiaj okładziny ani nie zamykaj zabudowy, dopóki te rozwiązania nie są uzgodnione."
+      },
+      {
+        "t": "Odbierz instalację przed jej zakryciem",
+        "w": null,
+        "txt": "Poproś o wykonanie odpowiednich prób i udokumentowanie wyników zgodnie z wymaganiami zastosowanego systemu. Zrób zdjęcia tras przewodów z odniesieniem do stałych punktów pomieszczenia. Sprawdź z wykonawcą zgodność położenia przyłączy z ustalonymi modelami urządzeń. Nie zakrywaj elementów, które wymagają kontroli lub dostępu serwisowego."
+      },
+      {
+        "t": "Skoordynuj hydroizolację i wykończenie",
+        "w": "hydroizolacja",
+        "txt": "Ustal, kto odpowiada za uszczelnienie przejść instalacyjnych i połączeń z odpływem. Hydraulik i wykonawca okładzin powinni uzgodnić zakres oraz moment odbioru przed ułożeniem płytek. Zachowaj instrukcje użytych produktów. Wycenę tego etapu traktuj osobno od samego przygotowania przyłączy."
+      },
+      {
+        "t": "Rozlicz biały montaż",
+        "w": "montaz_wc",
+        "txt": "Po przygotowaniu powierzchni i zgodnie z harmonogramem wykonawca montuje urządzenia. Ustal, czy cena obejmuje stelaż, podłączenie, regulację i uszczelnienie, a co kupujesz we własnym zakresie. Stawka za WC ze stelażem nie odpowiada automatycznie montażowi każdego rodzaju toalety."
+      },
+      {
+        "t": "Sprawdź działanie wszystkich urządzeń",
+        "w": null,
+        "txt": "Przy odbiorze poproś o uruchomienie urządzeń, sprawdzenie widocznych połączeń, działania odpływów i dostępności zaworów. Zapisz zauważone usterki oraz termin ich usunięcia. Zachowaj dokumentację prób, faktury, instrukcje i zdjęcia instalacji przed zakryciem. Porównaj końcowy rachunek z zaakceptowanymi pozycjami kosztorysu."
+      }
+    ],
+    "faq": [
+      [
+        "Ile kosztuje punkt wodno-kanalizacyjny?",
+        "Stawkę orientacyjną oraz różnice między miastami podajemy niżej, na podstawie bazy portalu. Cena zależy od odległości od pionu, zakresu przygotowania podłoża i materiałów."
+      ],
+      [
+        "Czy biały montaż obejmuje zakup urządzeń?",
+        "Nie należy tego zakładać. W naszym modelu pozycje montażu urządzeń obejmują robociznę, a wyposażenie kupuje się osobno, jeśli nie ustalono inaczej."
+      ],
+      [
+        "Kiedy odbierać instalację wod-kan?",
+        "Pierwszą kontrolę i wymagane próby należy uzgodnić przed zakryciem przewodów. Kolejna kontrola dotyczy działania zamontowanych urządzeń."
+      ],
+      [
+        "Czy można przenieść WC w dowolne miejsce?",
+        "Nie zawsze. Wykonalność zależy od istniejącego pionu, konstrukcji i dostępnej przestrzeni. Rozwiązanie należy uzgodnić z fachowcem przed zamówieniem wyposażenia."
+      ],
+      [
+        "Jak policzyć koszt całej hydrauliki?",
+        "Skorzystaj z kalkulatora instalacji wod-kan i wpisz liczbę punktów oraz montowanych urządzeń. Dodaj osobno koszt wyposażenia, prac wykończeniowych i robót niewchodzących w model."
+      ]
+    ]
   }
 ]
