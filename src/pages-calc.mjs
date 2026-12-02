@@ -12,6 +12,56 @@ const YEAR = Number(SITE.updated.slice(0, 4)) || new Date().getFullYear();
 
 export const CALCS = [
   {
+    slug: 'zabudowa-gk',
+    h1: 'Kalkulator zabudowy z płyt gipsowo-kartonowych',
+    title: `Kalkulator zabudowy GK ${YEAR}: sufity i ścianki działowe`,
+    desc: 'Oblicz koszt sufitu podwieszanego, zabudowy ścian i ścianek działowych GK. Dodaj gładź, grunt i malowanie. Ceny robocizny i materiałów w 10 miastach.',
+    lede: 'Wprowadź metraż każdej konstrukcji i opcjonalnych prac wykończeniowych. Wybierz miasto oraz standard cenowy, a kalkulator zestawi koszt pracy i materiałów.',
+    cityExample: {"label":"20 m² sufitu, 10 m² okładziny ściennej i 8 m² ścianki działowej","params":{"sufit":20,"sciana":10,"scianka":8,"gladz":0,"grunt":0,"farba":0,"level":"standard"},"lines":[["gk_sufit",20],["gk_sciana",10],["scianka_gk",8]],"note":"Bez dodatkowej gładzi, gruntowania i malowania."},
+    relatedPrices: [["sciany-i-sufity/sufit-podwieszany-z-gk/","Sufit podwieszany z GK"],["sciany-i-sufity/zabudowa-sciany-z-plyty-gk/","Zabudowa ściany z płyty GK"],["sciany-i-sufity/scianka-dzialowa-gk/","Ścianka działowa GK"],["sciany-i-sufity/gladz-gipsowa-2-warstwy/","Gładź gipsowa, 2 warstwy"],["sciany-i-sufity/gruntowanie/","Gruntowanie"],["sciany-i-sufity/malowanie-2-warstwy/","Malowanie, 2 warstwy"]],
+    relatedGuides: [
+      ['sufit-podwieszany-z-plyt-gk-krok-po-kroku', 'Sufit podwieszany z płyt GK krok po kroku', 'Sprawdź zakres prac przed zamówieniem konstrukcji.'],
+      ['gladz-gipsowa-sciany-krok-po-kroku', 'Gładź gipsowa krok po kroku', 'Uzgodnij wymagany standard wykończenia powierzchni.']
+    ],
+    kontekst: [
+      ['Jak mierzyć zabudowę GK','Sufit i okładzinę ściany licz jako powierzchnię zabudowy. Dla ścianki działowej wpisz długość razy wysokość, tylko raz, nie sumę obu stron. Zakres otworów i obróbek uzgodnij w ofercie.'],
+      ['Wykończenie powierzchni','Gładź, gruntowanie i malowanie wpisuj jako rzeczywistą powierzchnię wykończenia. Przy ściance działowej mogą to być obie strony. Wpisuj tylko prace niewliczone w stawkę montażu, aby nie naliczać ich dwa razy.'],
+      ['Co wpływa na cenę','Rodzaj i liczba warstw płyt, wysokość, izolacyjność akustyczna, wymagania ogniowe, wzmocnienia i liczba otworów wpływają na wycenę. Model nie zastępuje projektu systemowego ani wyceny niestandardowych konstrukcji. Oświetlenie, instalacje i drzwi rozlicz osobno.']
+    ],
+    faq: [
+      ['Czy powierzchnię ścianki GK mnoży się przez dwa?','Nie w pozycji montażu ścianki działowej. Wpisz powierzchnię rzutu jednej strony. Dla osobnego malowania lub gładzi wpisz rzeczywistą powierzchnię wykańczanych stron.'],
+      ['Czy kalkulator obejmuje materiały?','Tak, na podstawie stawek modelowych, osobno od robocizny. Specjalistyczne płyty, profile, izolacje i wzmocnienia wymagają potwierdzenia w ofercie.'],
+      ['Czy gładź jest zawsze potrzebna?','Nie. Zakres wykończenia zależy od systemu płyt i wymaganego efektu. Nie dodawaj ponownie prac już zawartych w ofercie montażu.'],
+      ['Czy można obliczyć sufit wielopoziomowy?','Model odpowiada orientacyjnym stawkom bazowym. Skomplikowane sufity, dodatkowe poziomy i nietypowe obciążenia należy wycenić indywidualnie.']
+    ],
+    fields: (opts) => `
+      <div class="fields-2">
+        ${select({name:'city',label:'Miasto',options:opts})}
+        ${select({name:'level',label:'Standard cenowy',options:[{v:'ekonom',t:'Ekonomiczny'},{v:'standard',t:'Standardowy',sel:true},{v:'premium',t:'Premium'}]})}
+      </div>
+      <p class="group-title">Konstrukcja GK</p>
+      <div class="fields-2">
+        ${field({"name":"sufit","label":"Sufit podwieszany","value":20,"min":0,"max":1000,"step":0.5,"suffix":"m²"})}
+        ${field({"name":"sciana","label":"Okładzina ścian z płyt GK","value":10,"min":0,"max":1000,"step":0.5,"suffix":"m²"})}
+        ${field({"name":"scianka","label":"Ścianka działowa GK (jedna powierzchnia rzutu)","value":8,"min":0,"max":1000,"step":0.5,"suffix":"m²"})}
+      </div>
+      <p class="group-title">Wykończenie rozliczane osobno</p>
+      <div class="fields-2">
+        ${field({"name":"gladz","label":"Dodatkowa gładź na całej powierzchni","value":0,"min":0,"max":2000,"step":0.5,"suffix":"m²"})}
+        ${field({"name":"grunt","label":"Gruntowanie rozliczane osobno","value":0,"min":0,"max":2000,"step":0.5,"suffix":"m²"})}
+        ${field({"name":"farba","label":"Malowanie, 2 warstwy","value":0,"min":0,"max":2000,"step":0.5,"suffix":"m²"})}
+      </div>`,
+    logic: `
+      add('gk_sufit', v.sufit || 0);
+      add('gk_sciana', v.sciana || 0);
+      add('scianka_gk', v.scianka || 0);
+      add('gladz', v.gladz || 0);
+      add('gruntowanie', v.grunt || 0);
+      add('malowanie', v.farba || 0);
+      window.__area = 0;
+      window.__sub = 'Zabudowa GK · kosztorys konstrukcji i wykończenia';`,
+  },
+  {
     slug: 'demontaz-i-wywoz-gruzu',
     h1: 'Kalkulator demontażu i wywozu gruzu',
     title: `Kalkulator demontażu i wywozu gruzu ${YEAR}: koszt rozbiórki`,
@@ -986,6 +1036,7 @@ const GRUPY = [
     opis: 'Znasz zakres i potrzebujesz kwoty za konkretną robotę.',
     poz: [
       ['malowanie', 'Malowanie', 'Wymiary pokoju przeliczone na metry ścian i sufitu.'],
+      ['zabudowa-gk', 'Zabudowa GK', 'Sufity podwieszane, okładziny ścian, ścianki działowe i wykończenie.'],
       ['gladzie-i-tynki', 'Gładzie i tynki', 'Tynk, gładź, grunt i malowanie rozdzielone na etapy.'],
       ['plytki', 'Układanie płytek', 'Podłoga i ściany osobno, format wielkoformatowy, hydroizolacja.'],
       ['demontaz-i-wywoz-gruzu', 'Demontaż i wywóz gruzu', 'Skucie płytek, tynków, rozbiórka ścianek, podłogi, tapety i wywóz odpadów.'],
