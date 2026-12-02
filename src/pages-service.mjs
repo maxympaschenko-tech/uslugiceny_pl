@@ -98,7 +98,7 @@ const KALKULATORY = {
   dach:     [['dach', 'kalkulatorze dachu']],
   balkon:   [['balkon', 'kalkulatorze remontu balkonu'], ['taras', 'kalkulatorze tarasu']],
   okna:     [['wymiana-okien', 'kalkulatorze wymiany okien']],
-  instalacje: [['klimatyzacja', 'kalkulatorze klimatyzacji i wentylacji']],
+  instalacje: [['klimatyzacja', 'kalkulatorze klimatyzacji i wentylacji'], ['modernizacja-ogrzewania', 'kalkulatorze modernizacji ogrzewania']],
 };
 const KALKULATOR_PODLOGI = ['panele-podlogowe', 'kalkulatorze paneli i deski podłogowej'];
 const PODLOGA_WYBOR = {
@@ -113,9 +113,11 @@ const TARAS_WYBOR = {
   deska_kompozytowa: { material: 'kompozyt' },
   deska_tarasowa_drewno: { material: 'drewno' },
 };
+const OGRZEWANIE_WYBOR = { pompa_ciepla: 'pompa', kociol_gazowy: 'kociol', instalacja_co: 'bez', grzejnik: 'bez' };
 const doKalkulatora = (catId, work = null, city = null) => {
   const exact = work && Object.hasOwn(PODLOGA_WYBOR, work.id);
-  const l = exact ? [KALKULATOR_PODLOGI, ...(KALKULATORY[catId] || [])] : (KALKULATORY[catId] || []);
+  let l = exact ? [KALKULATOR_PODLOGI, ...(KALKULATORY[catId] || [])] : (KALKULATORY[catId] || []);
+  if (work && Object.hasOwn(OGRZEWANIE_WYBOR, work.id)) l = [['modernizacja-ogrzewania', 'kalkulatorze modernizacji ogrzewania'], ...l.filter(([s]) => s !== 'modernizacja-ogrzewania')];
   if (!l.length) return '';
   return `<p class="krok-cena" style="margin-top:1.2rem">Policz swój zakres w ${l
     .map(([slug, nazwa]) => {
@@ -127,6 +129,7 @@ const doKalkulatora = (catId, work = null, city = null) => {
       if (slug === 'taras' && work && Object.hasOwn(TARAS_WYBOR, work.id)) {
         for (const [key, value] of Object.entries(TARAS_WYBOR[work.id])) params.set(key, value);
       }
+      if (slug === 'modernizacja-ogrzewania' && work && Object.hasOwn(OGRZEWANIE_WYBOR, work.id)) params.set('source', OGRZEWANIE_WYBOR[work.id]);
       const query = params.toString().replace(/&/g, '&amp;');
       return `<a href="${R}kalkulator/${slug}/${query ? '?' + query : ''}">${nazwa}</a>`;
     })
@@ -652,6 +655,7 @@ export function categoryPage({ cat, works, units, unitPrice, podlinkuj = (x) => 
   <h1>${ikona(cat.id)} ${cat.name}</h1>
   <p class="lede">${cat.lead}</p>
   ${grafikaKategorii(cat)}
+  ${cat.id === 'instalacje' ? `<p class="krok-cena">Planujesz wymianę ogrzewania? <a href="${R}kalkulator/modernizacja-ogrzewania/">Oblicz koszt modernizacji ogrzewania</a> i dodaj własną cenę urządzeń.</p>` : ''}
   ${cat.id === 'balkon' ? `<p class="krok-cena">Porównaj drewno i kompozyt: <a href="${R}kalkulator/taras/">oblicz koszt tarasu</a> wraz z legarami.</p>` : ''}
   ${cat.id === 'walls' ? `<p class="krok-cena">Planujesz sufit podwieszany lub ściankę działową? <a href="${R}kalkulator/zabudowa-gk/">Oblicz koszt zabudowy GK</a> z wykończeniem.</p>` : ''}
   ${cat.id === 'demont' ? `<p class="krok-cena">Planujesz rozbiórkę przed remontem? <a href="${R}kalkulator/demontaz-i-wywoz-gruzu/">Oblicz koszt demontażu i wywozu gruzu</a> w wybranym mieście.</p>` : ''}
