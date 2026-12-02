@@ -113,7 +113,13 @@ if (assigned.length !== expected.size || new Set(assigned).size !== assigned.len
 }
 
 for (const category of works.categories) {
-  html('uslugi/' + category.slug + '/index.html');
+  const unitGroups = [...new Set(works.works.filter(w => w.cat === category.id).map(w => w.unit + (w.perCm ? '-5cm' : '')))];
+  html('uslugi/' + category.slug + '/index.html', [
+    ['class="board category-price-table"', 'tabeli rozbicia kosztów'],
+    ['Robocizna</th>', 'kolumny robocizny'],
+    ['Materiały</th>', 'kolumny materiałów'],
+    ...unitGroups.map(key => ['id="unit-' + key + '"', 'odrębnej grupy jednostek ' + key]),
+  ]);
   exists('assets/category/' + category.id + '.svg');
 }
 for (const guide of PORADNIKI) {
