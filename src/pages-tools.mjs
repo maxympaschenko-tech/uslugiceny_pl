@@ -486,7 +486,7 @@ export function porownajMiastaPage({ works, categories, units, cities, unitPrice
   <p class="eyebrow">Narzędzie</p>
   <h1>Porównaj dwa miasta</h1>
   <p class="lede">Przeprowadzka, dom w innym mieście albo oferta od ekipy spoza okolicy: wtedy przydaje się wiedzieć, o ile stawki różnią się między konkretnymi miastami.</p>
-  <p class="section-note">Różnica dotyczy przede wszystkim robocizny. Materiały budowlane kosztują w całym kraju podobnie, dlatego pozycje, w których materiał kupuje inwestor, różnią się mocniej niż te z materiałem wykonawcy.</p>
+  <p class="section-note">W modelu portalu współczynnik miasta działa w pełni na robociznę, a na materiały tylko częściowo. Różnicę liczymy jako cena drugiego miasta minus cena pierwszego, a procent względem pierwszego miasta. Porównuj te same usługi i jednostki.</p>
 
   <div class="panel" style="margin-top:1.4rem">
     <form id="calc">
@@ -559,8 +559,13 @@ const POD_KLUCZ = ${JSON.stringify(
   const category = document.getElementById('city-price-category');
   const unit = document.getElementById('city-price-unit');
   const norm = value => String(value).toLocaleLowerCase('pl-PL').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/ł/g, 'l');
+  let lastValid = null;
   function render(){
     const v = readForm(f);
+    lastValid = v;
+    draw(v);
+  }
+  function draw(v){
     const tokens = norm(search.value.trim()).split(/\\s+/).filter(Boolean);
     let count = 0;
     const [ca, na] = CITIES[v.a], [cb, nb] = CITIES[v.b];
@@ -570,7 +575,7 @@ const POD_KLUCZ = ${JSON.stringify(
       const poz = Object.values(D).filter(w => w.cat === k.id && (!unit.value || w.unitId === unit.value) && tokens.every(t => norm(w.name + ' ' + k.name).includes(t)));
       count += poz.length;
       if (!poz.length) continue;
-      html += '<h2 style="margin-top:1.6rem">' + k.name + '</h2><div class="board-wrap"><table class="board"><thead><tr>' +
+      html += '<h2 style="margin-top:1.6rem">' + k.name + '</h2><div class="board-wrap full-price-scroll" tabindex="0" role="region" aria-label="Porównanie: ' + k.name + '"><table class="board"><thead><tr>' +
         '<th data-sort="off">Robota</th><th>' + na + ' (zł)</th><th>' + nb + ' (zł)</th><th>Różnica (zł)</th><th>Różnica (%)</th></tr></thead><tbody>';
       for (const w of poz){
         const a = cena(w, ca), b = cena(w, cb);
@@ -613,8 +618,8 @@ const POD_KLUCZ = ${JSON.stringify(
     document.querySelector('[data-podsumowanie]').textContent =
       !maDane
         ? 'Brak danych do porównania kosztu remontu w tych miastach.'
-        : roznicaRobocizny === 0
-        ? 'Oba miasta mają ten sam współczynnik stawek, więc kwoty wychodzą identyczne.'
+        : ca === cb
+        ? 'Wybrane miasta mają ten sam współczynnik modelu, więc kwoty są identyczne.'
         : 'Stawki ' + gdzieB + ' są ' + (roznicaRobocizny > 0 ? 'wyższe' : 'niższe') +
           ' niż ' + gdzieA + ' o ' + Math.abs(roznicaRobocizny) +
           '% w robociźnie. W modelu remont mieszkania ' + F(area) + ' m² kosztuje ' +
@@ -622,9 +627,10 @@ const POD_KLUCZ = ${JSON.stringify(
           ', czyli różnica ' + F(Math.abs(remontB - remontA)) + ' zł przy tym samym zakresie.';
   }
   bindForm(f, render);
-  search.addEventListener('input', render);
-  category.addEventListener('change', render);
-  unit.addEventListener('change', render);
+  const redraw = () => { if (lastValid) draw(lastValid); };
+  search.addEventListener('input', redraw);
+  category.addEventListener('change', redraw);
+  unit.addEventListener('change', redraw);
   document.getElementById('city-swap').addEventListener('click', () => {
     const a = f.elements.a.value; f.elements.a.value = f.elements.b.value; f.elements.b.value = a;
     f.elements.a.dispatchEvent(new Event('change', { bubbles: true }));
