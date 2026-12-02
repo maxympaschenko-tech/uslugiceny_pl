@@ -12,6 +12,49 @@ const YEAR = Number(SITE.updated.slice(0, 4)) || new Date().getFullYear();
 
 export const CALCS = [
   {
+    slug: 'demontaz-i-wywoz-gruzu',
+    h1: 'Kalkulator demontażu i wywozu gruzu',
+    title: `Kalkulator demontażu i wywozu gruzu ${YEAR}: koszt rozbiórki`,
+    desc: 'Policz koszt skuwania płytek, demontażu podłogi, tynków, tapet i wywozu gruzu. Osobno robocizna i materiały w 10 miastach Polski.',
+    lede: 'Podaj powierzchnię poszczególnych robót oraz oszacowaną objętość gruzu. Porównaj modelowy koszt prac przygotowawczych przed remontem.',
+    cityExample: {"label":"15 m² płytek, 20 m² starej podłogi i 2 m³ gruzu","params":{"tynki":0,"plytki":15,"scianki":0,"podloga":20,"tapety":0,"gruz":2},"lines":[["skuwanie_plytek",15],["demontaz_podlogi",20],["wywoz_gruzu",2]],"note":"Bez dodatkowego zabezpieczenia lokalu, specjalistycznych odpadów i napraw podłoża."},
+    relatedPrices: [["demontaz-i-wywoz/skucie-starych-tynkow/","Skucie starych tynków"],["demontaz-i-wywoz/skuwanie-starych-plytek/","Skuwanie starych płytek"],["demontaz-i-wywoz/wyburzenie-scianki-dzialowej/","Wyburzenie ścianki działowej"],["demontaz-i-wywoz/demontaz-starej-podlogi/","Demontaż starej podłogi"],["demontaz-i-wywoz/zrywanie-starych-tapet/","Zrywanie starych tapet"],["demontaz-i-wywoz/wywoz-gruzu-z-kontenerem/","Wywóz gruzu z kontenerem"]],
+    relatedGuides: [
+      ['kolejnosc-prac-remontowych','Kolejność prac remontowych','Zaplanuj demontaż przed naprawą i wykończeniem powierzchni.'],
+      ['wymiana-starej-podlogi-krok-po-kroku','Wymiana starej podłogi','Ustal zakres demontażu, przygotowania podłoża i wywozu.']
+    ],
+    kontekst: [
+      ['Jak policzyć zakres demontażu','Zapisz oddzielnie powierzchnię tynków, płytek, podłogi i tapet. Nie sumuj tej samej czynności dwukrotnie. Jeżeli demontaż płytek podłogowych jest już ujęty w pozycji skuwania płytek, nie dodawaj go jako demontażu starej podłogi.'],
+      ['Objętość gruzu a wielkość kontenera','Objętość odpadów zależy od materiału, grubości warstw i stopnia rozdrobnienia. Nie wynika wprost z metrażu mieszkania. Uzgodnij z odbiorcą dopuszczalną masę, rodzaj odpadów, czas podstawienia kontenera i warunki dostępu.'],
+      ['Co jest poza modelem','Kalkulator nie obejmuje kosztów ekspertyzy, odłączenia instalacji, zabezpieczenia pomieszczeń ani odpadów niebezpiecznych. Przed rozbiórką ścian ustal z fachowcem ich funkcję i wymagane zgody. Nie naruszaj elementów konstrukcyjnych ani podejrzanych materiałów bez profesjonalnej oceny.']
+    ],
+    faq: [
+      ['Czy wywóz gruzu jest wliczony w demontaż?','W tym modelu to osobna pozycja. Sprawdź w ofercie, czy obejmuje wyniesienie, transport i przyjęcie odpadów.'],
+      ['Czy kalkulator dobiera kontener?','Nie. Wpisz objętość odpadów oszacowaną z wykonawcą. Dobór kontenera i ograniczenie masy ustal z odbiorcą.'],
+      ['Czy można wyburzyć każdą ściankę działową?','Nie należy oceniać tego na podstawie samego kosztorysu. Funkcję ściany, instalacje i potrzebne uzgodnienia musi sprawdzić fachowiec.'],
+      ['Czy wynik obejmuje odtworzenie podłoża?','Nie. Naprawy, nowe tynki, wylewki i okładziny należy policzyć osobno.']
+    ],
+    fields: (opts) => `
+      ${select({ name: 'city', label: 'Miasto', options: opts })}
+      <div class="fields-2">
+        ${field({"name":"tynki","label":"Skucie starych tynków","value":0,"min":0,"max":1000,"step":0.1,"suffix":"m²"})}
+        ${field({"name":"plytki","label":"Skuwanie starych płytek","value":15,"min":0,"max":1000,"step":0.1,"suffix":"m²"})}
+        ${field({"name":"scianki","label":"Rozbiórka ścianek działowych (po uzgodnieniu)","value":0,"min":0,"max":1000,"step":0.1,"suffix":"m²"})}
+        ${field({"name":"podloga","label":"Demontaż starej podłogi","value":20,"min":0,"max":1000,"step":0.1,"suffix":"m²"})}
+        ${field({"name":"tapety","label":"Zrywanie starych tapet","value":0,"min":0,"max":1000,"step":0.1,"suffix":"m²"})}
+        ${field({"name":"gruz","label":"Wywóz gruzu z kontenerem","value":2,"min":0,"max":1000,"step":0.1,"suffix":"m³"})}
+      </div>`,
+    logic: `
+      add('skucie_tynkow', v.tynki || 0);
+      add('skuwanie_plytek', v.plytki || 0);
+      add('wyburzenie_scianki', v.scianki || 0);
+      add('demontaz_podlogi', v.podloga || 0);
+      add('zrywanie_tapet', v.tapety || 0);
+      add('wywoz_gruzu', v.gruz || 0);
+      window.__area = 0;
+      window.__sub = 'Demontaż i wywóz · ' + F(v.gruz || 0) + ' m³ gruzu';`,
+  },
+  {
     slug: 'instalacja-wod-kan',
     cityExample: {"label":"4 punkty wod-kan, kabina, WC ze stelażem, umywalka i 2 baterie","params":{"punkty":4,"wanny":0,"kabiny":1,"odplywy":0,"wc":1,"umywalki":1,"baterie":2,"pralki":0,"grzejniki":0},"lines":[["punkt_wod_kan",4],["montaz_kabiny",1],["montaz_wc",1],["montaz_umywalki",1],["montaz_baterii",2]],"note":"Bez zakupu urządzeń i bez dodatkowych prac wykończeniowych."},
     relatedGuides: [
@@ -945,6 +988,7 @@ const GRUPY = [
       ['malowanie', 'Malowanie', 'Wymiary pokoju przeliczone na metry ścian i sufitu.'],
       ['gladzie-i-tynki', 'Gładzie i tynki', 'Tynk, gładź, grunt i malowanie rozdzielone na etapy.'],
       ['plytki', 'Układanie płytek', 'Podłoga i ściany osobno, format wielkoformatowy, hydroizolacja.'],
+      ['demontaz-i-wywoz-gruzu', 'Demontaż i wywóz gruzu', 'Skucie płytek, tynków, rozbiórka ścianek, podłogi, tapety i wywóz odpadów.'],
       ['panele-podlogowe', 'Panele i deska podłogowa', 'Powierzchnia, listwy, demontaż i wyrównanie podłoża, z wyborem rodzaju okładziny.'],
       ['instalacja-elektryczna', 'Instalacja elektryczna', 'Punkty, bruzdy, rozdzielnica, lampy i ogrzewanie podłogowe.'],
       ['instalacja-wod-kan', 'Hydraulika i instalacja wod-kan', 'Punkty wodno-kanalizacyjne, biały montaż i podłączenie urządzeń.'],
