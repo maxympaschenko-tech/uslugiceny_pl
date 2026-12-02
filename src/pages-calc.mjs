@@ -11,6 +11,44 @@ const YEAR = Number(SITE.updated.slice(0, 4)) || new Date().getFullYear();
 
 export const CALCS = [
   {
+    slug: 'panele-podlogowe',
+    h1: 'Kalkulator paneli i deski podłogowej',
+    title: `Kalkulator paneli podłogowych ${YEAR}: koszt montażu`,
+    desc: 'Oblicz koszt paneli lub deski podłogowej, listew, demontażu starej podłogi i wyrównania podłoża. Porównaj robociznę i materiał w 10 miastach.',
+    lede: 'Podaj powierzchnię podłogi i długość listew, wybierz okładzinę oraz miasto. Otrzymasz orientacyjny koszt materiałów i pracy, z wyszczególnieniem przygotowania podłoża.',
+    kontekst: [
+      ['Jak zmierzyć podłogę i listwy', 'W prostokątnym pokoju powierzchnia to długość razy szerokość. Długość listew to obwód pomniejszony o szerokość otworów drzwiowych i miejsca bez listew. Przy wnękach podziel podłogę na prostokąty i zsumuj ich pola.'],
+      ['Co uwzględnić w zakupach', 'Kosztorys stosuje stawki z naszego cennika do powierzchni netto. Do zamówienia paneli dolicz osobno zapas na docinki i zaokrąglij zakup do pełnych paczek. Podkład, folie, profile przejściowe, transport oraz wywóz odpadów nie są osobnymi pozycjami tego kalkulatora. Sprawdź, czy oferta wykonawcy je obejmuje.'],
+      ['Kiedy wyrównać podłoże', 'Sprawdź równość i wilgotność podłoża zgodnie z instrukcją wybranej okładziny. Jeżeli potrzebna jest masa samopoziomująca, zaznacz ją w formularzu. Przy dużych nierównościach lub uszkodzonej wylewce potrzebna jest odrębna wycena.'],
+    ],
+    faq: [
+      ['Czy kosztorys zawiera cenę paneli?', 'Tak. Wartość materiałów jest szacowana na podstawie bazowych stawek portalu i wybranego standardu. Nie jest to aktualna oferta konkretnego sklepu.'],
+      ['Czy można porównać panele z deską?', 'Tak. Zmień rodzaj okładziny przy tej samej powierzchni, mieście i standardzie. Kalkulator zmieni stawkę robocizny i materiału zgodnie z cennikiem.'],
+      ['Ile paneli kupić do pokoju 20 m²?', 'Przy założeniu zapasu 5% potrzebujesz 21 m². Dla skomplikowanego układu zapas może być większy; końcową liczbę paczek ustal według powierzchni podanej na opakowaniu.'],
+    ],
+    fields: (opts) => `
+      <div class="fields-2">
+        ${field({ name: 'area', label: 'Powierzchnia podłogi', value: 20, min: 1, max: 1000, step: .5, suffix: 'm²' })}
+        ${field({ name: 'trim', label: 'Długość listew', value: 17, min: 0, max: 1000, step: .5, suffix: 'm' })}
+      </div>
+      ${select({ name: 'finish', label: 'Rodzaj podłogi', options: [{ v: 'panele', t: 'Panele podłogowe' }, { v: 'parkiet', t: 'Deska podłogowa' }] })}
+      <div class="fields-2">
+        ${select({ name: 'city', label: 'Miasto', options: opts })}
+        ${select({ name: 'level', label: 'Standard', options: [{ v: 'ekonom', t: 'Ekonomiczny' }, { v: 'standard', t: 'Standardowy', sel: true }, { v: 'premium', t: 'Premium' }] })}
+      </div>
+      <p class="group-title">Przygotowanie podłoża</p>
+      ${check({ name: 'demont', label: 'Demontaż starej podłogi' })}
+      ${check({ name: 'poziom', label: 'Masa samopoziomująca' })}`,
+    logic: `
+      const area = v.area || 0;
+      if (v.demont) add('demontaz_podlogi', area);
+      if (v.poziom) add('samopoziomujaca', area);
+      add(v.finish === 'parkiet' ? 'parkiet' : 'panele', area);
+      if (v.trim > 0) add('listwy', v.trim);
+      window.__area = area;
+      window.__sub = F(area) + ' m² podłogi · ' + F(v.trim || 0) + ' m listew';`,
+  },
+  {
     slug: 'malowanie',
     kontekst: [['Co najczęściej wypada z wyceny', 'Przygotowanie podłoża. Malarz wycenia malowanie, a odkryte po zdjęciu mebli pęknięcia, dziury po kołkach i odparzony tynk to osobne pozycje. Przy starych ścianach warto od razu założyć naprawy, bo dopisane w trakcie zawsze wyglądają jak podnoszenie ceny.'], ['Co podnosi kwotę', 'Ciemny kolor na jasnym podłożu wymaga trzeciej warstwy, a intensywne barwy czasem czwartej. Sufit maluje się wolniej niż ściany, bo praca odbywa się nad głową. Wysokość powyżej trzech metrów oznacza rusztowanie i osobną stawkę.']],
     h1: 'Malowanie ścian i sufitów',
@@ -712,6 +750,7 @@ const GRUPY = [
       ['malowanie', 'Malowanie', 'Wymiary pokoju przeliczone na metry ścian i sufitu.'],
       ['gladzie-i-tynki', 'Gładzie i tynki', 'Tynk, gładź, grunt i malowanie rozdzielone na etapy.'],
       ['plytki', 'Układanie płytek', 'Podłoga i ściany osobno, format wielkoformatowy, hydroizolacja.'],
+      ['panele-podlogowe', 'Panele i deska podłogowa', 'Powierzchnia, listwy, demontaż i wyrównanie podłoża, z wyborem rodzaju okładziny.'],
       ['wylewka', 'Wylewka podłogowa', 'Powierzchnia i grubość dają objętość zaprawy i liczbę worków.'],
       ['wymiana-okien', 'Wymiana okien', 'Montaż liczony za metr obwodu ramy, z ciepłym montażem.'],
     ],
