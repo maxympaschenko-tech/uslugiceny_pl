@@ -128,7 +128,7 @@ html('podlogi/montaz-deski-podlogowej/index.html', [
 ]);
 html('poradnik/index.html', [
   ['class="guide-topics"', 'nawigacji tematycznej'],
-  ['class="guide-topic-cards"', 'kart tematycznych'],
+  ['class="cards guide-topic-cards"', 'kart tematycznych'],
   ['id="guide-search"', 'wyszukiwarki poradników'],
 ]);
 for (const slug of ['instalacja-wod-kan', 'instalacja-elektryczna', 'panele-podlogowe']) {
