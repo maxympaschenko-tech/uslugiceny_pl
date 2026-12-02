@@ -150,6 +150,7 @@ const NARZEDZIA_PORADNIKA = {
   ],
   "modernizacja-ogrzewania-krok-po-kroku": [
     ["kalkulator/modernizacja-ogrzewania/", "Kalkulator modernizacji ogrzewania"],
+    ["kalkulator/fotowoltaika/", "Kalkulator fotowoltaiki"],
     [
       "uslugi/instalacje-i-klimatyzacja/",
       "Cennik instalacji grzewczych"
