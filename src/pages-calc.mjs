@@ -11,6 +11,50 @@ const YEAR = Number(SITE.updated.slice(0, 4)) || new Date().getFullYear();
 
 export const CALCS = [
   {
+    slug: 'instalacja-elektryczna',
+    h1: 'Kalkulator kosztów instalacji elektrycznej',
+    title: `Kalkulator instalacji elektrycznej ${YEAR}: koszt elektryka`,
+    desc: 'Policz koszt punktów elektrycznych, bruzdowania, rozdzielnicy, montażu lamp i ogrzewania podłogowego w 10 miastach Polski.',
+    lede: 'Wprowadź liczbę punktów i zakres prac uzgodniony z elektrykiem. Zobacz orientacyjny koszt robocizny i materiałów w wybranym mieście.',
+    relatedPrices: [
+      ['elektryka/punkt-elektryczny/', 'Punkt elektryczny'],
+      ['elektryka/bruzdowanie-pod-instalacje/', 'Bruzdowanie pod instalację'],
+      ['elektryka/montaz-rozdzielnicy/', 'Montaż rozdzielnicy'],
+      ['elektryka/montaz-oprawy-oswietleniowej/', 'Montaż oprawy oświetleniowej'],
+      ['elektryka/ogrzewanie-podlogowe-elektryczne/', 'Ogrzewanie podłogowe elektryczne'],
+    ],
+    kontekst: [
+      ['Co obejmuje punkt elektryczny', 'Ustal z wykonawcą, czy stawka obejmuje przewody, puszkę, osprzęt i przygotowanie trasy. Gniazdo, włącznik i punkt oświetleniowy mogą mieć różne ceny. Kalkulator przyjmuje wspólną stawkę orientacyjną z cennika portalu.'],
+      ['Jak uniknąć podwójnego naliczania', 'Bruzdy oraz montaż opraw wpisuj osobno tylko wtedy, gdy nie są już zawarte w cenie punktu. Przy wymianie rozdzielnicy zakres zabezpieczeń i liczbę obwodów ustala elektryk.'],
+      ['Czego nie zawiera kosztorys', 'Cena nie obejmuje osobno pomiarów, protokołu odbiorowego, projektu, napraw tynków ani zakupu lamp. Zapytaj także o ewentualne dopłaty za nietypowe trasy, sterowniki i dojazd. Prace i odbiór powierz osobie z odpowiednimi kwalifikacjami; formularz nie służy do projektowania instalacji.'],
+    ],
+    faq: [
+      ['Czy kalkulator podaje koszt robocizny?', 'Tak, w podsumowaniu koszty pracy i materiałów są pokazane oddzielnie. Montaż lamp i bruzdowanie w tej bazie obejmują samą robociznę.'],
+      ['Czy trzeba wpisać długość bruzd?', 'Tylko gdy bruzdowanie będzie wyceniane oddzielnie. Jeśli mieści się w uzgodnionej cenie punktu, pozostaw zero.'],
+      ['Czy wynik zastępuje ofertę elektryka?', 'Nie. To modelowy budżet według stawek portalu, a ostateczna kwota zależy od oględzin, zakresu, doboru urządzeń i warunków wykonania.'],
+    ],
+    fields: (opts) => `
+      ${select({ name: 'city', label: 'Miasto', options: opts })}
+      <div class="fields-2">
+        ${field({ name: 'punkty', label: 'Punkty elektryczne', value: 30, min: 0, max: 1000, step: 1, suffix: 'szt.' })}
+        ${field({ name: 'bruzdy', label: 'Bruzdy rozliczane osobno', value: 0, min: 0, max: 3000, step: .5, suffix: 'm' })}
+      </div>
+      <div class="fields-2">
+        ${field({ name: 'rozdzielnice', label: 'Rozdzielnice', value: 1, min: 0, max: 30, step: 1, suffix: 'szt.' })}
+        ${field({ name: 'lampy', label: 'Montaż lamp bez zakupu opraw', value: 5, min: 0, max: 1000, step: 1, suffix: 'szt.' })}
+      </div>
+      ${field({ name: 'ogrzewanie', label: 'Elektryczne ogrzewanie podłogowe', value: 0, min: 0, max: 1000, step: .5, suffix: 'm²' })}
+      <p class="section-note">Pozycje już zawarte w cenie punktu pozostaw na zero. Kosztorys nie obejmuje pomiarów i protokołu.</p>`,
+    logic: `
+      add('punkt_elektryczny', v.punkty || 0);
+      add('bruzdowanie', v.bruzdy || 0);
+      add('rozdzielnica', v.rozdzielnice || 0);
+      add('montaz_lampy', v.lampy || 0);
+      add('ogrzewanie_podlogowe', v.ogrzewanie || 0);
+      window.__area = 0;
+      window.__sub = F(v.punkty || 0) + ' punktów · kosztorys instalacji';`,
+  },
+  {
     slug: 'panele-podlogowe',
     relatedPrices: [
       ['podlogi/montaz-paneli-podlogowych/', 'Montaż paneli podłogowych'],
@@ -762,6 +806,7 @@ const GRUPY = [
       ['gladzie-i-tynki', 'Gładzie i tynki', 'Tynk, gładź, grunt i malowanie rozdzielone na etapy.'],
       ['plytki', 'Układanie płytek', 'Podłoga i ściany osobno, format wielkoformatowy, hydroizolacja.'],
       ['panele-podlogowe', 'Panele i deska podłogowa', 'Powierzchnia, listwy, demontaż i wyrównanie podłoża, z wyborem rodzaju okładziny.'],
+      ['instalacja-elektryczna', 'Instalacja elektryczna', 'Punkty, bruzdy, rozdzielnica, lampy i ogrzewanie podłogowe.'],
       ['wylewka', 'Wylewka podłogowa', 'Powierzchnia i grubość dają objętość zaprawy i liczbę worków.'],
       ['wymiana-okien', 'Wymiana okien', 'Montaż liczony za metr obwodu ramy, z ciepłym montażem.'],
     ],
