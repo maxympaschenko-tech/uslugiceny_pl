@@ -52,6 +52,7 @@ export const GUIDE_GROUPS = [
     "description": "Elektryka, hydraulika, ogrzewanie i klimatyzacja",
     "slugs": [
       "instalacja-elektryczna-krok-po-kroku",
+      "jak-wycenic-instalacje-elektryczna",
       "instalacja-wodno-kanalizacyjna-krok-po-kroku",
       "modernizacja-ogrzewania-krok-po-kroku",
       "montaz-klimatyzacji-krok-po-kroku"
