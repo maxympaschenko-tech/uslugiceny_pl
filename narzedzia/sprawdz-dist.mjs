@@ -28,6 +28,16 @@ html('index.html', [
   ['class="home-media-guides"', 'ilustrowanej galerii poradników'],
   ['class="home-media-categories"', 'ilustrowanej galerii usług'],
 ]);
+html('sprawdz-oferte/index.html', [
+  ['name="standard"', 'standardu wyceny pojedynczej roboty'],
+  ['name="zakres"', 'zakresu robocizny i materiału'],
+  ['name="kwota"', 'kwoty oferty'],
+  ['name="suma"', 'kwoty całej wyceny'],
+  ['data-widelki', 'graficznych widełek modelowych'],
+  ['Różnica kwotowa', 'różnicy kwotowej'],
+  ['Materiały w wybranym zakresie', 'rozdzielenia materiałów'],
+  ['const LEVELS =', 'współczynników standardu'],
+]);
 html('porownaj-miasta/index.html', [
   ['name="area"', 'wyboru metrażu'],
   ['name="level"', 'wyboru standardu'],
