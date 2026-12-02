@@ -82,6 +82,23 @@ html('poradnik/index.html', [
   ['class="guide-topic-cards"', 'kart tematycznych'],
   ['id="guide-search"', 'wyszukiwarki poradników'],
 ]);
+const calculatorGuidePairs = {
+  'instalacja-wod-kan': ['remont-lazienki-krok-po-kroku', 'remont-kuchni-krok-po-kroku'],
+  'instalacja-elektryczna': ['instalacja-elektryczna-krok-po-kroku', 'wykonczenie-mieszkania-krok-po-kroku'],
+  'panele-podlogowe': ['ukladanie-paneli-podlogowych-krok-po-kroku', 'montaz-listew-przypodlogowych-krok-po-kroku'],
+};
+for (const [calculator, guides] of Object.entries(calculatorGuidePairs)) {
+  html('kalkulator/' + calculator + '/index.html', [
+    ['class="guide-related"', 'sekcji ilustrowanych poradników'],
+    ...guides.flatMap(slug => [
+      ['/poradnik/' + slug + '/', 'odnośnika do poradnika ' + slug],
+      ['/' + guideImage(slug), 'ilustracji poradnika ' + slug],
+    ]),
+  ]);
+  for (const slug of guides) html('poradnik/' + slug + '/index.html', [
+    ['/kalkulator/' + calculator + '/', 'odnośnika zwrotnego do kalkulatora'],
+  ]);
+}
 const assigned = GUIDE_GROUPS.flatMap((group) => group.slugs);
 const expected = new Set(PORADNIKI.map((p) => p.slug));
 if (assigned.length !== expected.size || new Set(assigned).size !== assigned.length ||
