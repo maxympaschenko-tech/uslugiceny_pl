@@ -102,7 +102,16 @@ html('kalkulator/taras/index.html', [
 ]);
 html('uslugi/balkony-i-tarasy/index.html', [['/kalkulator/taras/', 'kalkulatora tarasu']]);
 html('balkony-i-tarasy/montaz-deski-tarasowej-z-drewna/warszawa/index.html', [['/kalkulator/taras/?city=warszawa&amp;material=drewno', 'kalkulatora z wyborem drewna']]);
+html('kalkulator/modernizacja-ogrzewania/index.html', [
+  ...['source','punkty','grzejniki','equipment'].map(name => ['name="' + name + '"', 'pola ' + name]),
+  ['data-combined-total', 'budżetu z urządzeniami'],
+  ['class="calc-city-example"', 'przykładów miejskich'],
+  ['/poradnik/modernizacja-ogrzewania-krok-po-kroku/', 'powiązanego poradnika'],
+]);
+html('poradnik/modernizacja-ogrzewania-krok-po-kroku/index.html', [['/kalkulator/modernizacja-ogrzewania/', 'kalkulatora ogrzewania']]);
+html('uslugi/instalacje-i-klimatyzacja/index.html', [['/kalkulator/modernizacja-ogrzewania/', 'kalkulatora ogrzewania']]);
 html('kalkulatory/index.html', [
+  ['/kalkulator/modernizacja-ogrzewania/', 'odnośnika do kalkulatora ogrzewania'],
   ['/kalkulator/taras/', 'odnośnika do kalkulatora tarasu'],
   ['/kalkulator/zabudowa-gk/', 'odnośnika do kalkulatora GK'],
   ['/kalkulator/demontaz-i-wywoz-gruzu/', 'odnośnika do kalkulatora demontażu'],
