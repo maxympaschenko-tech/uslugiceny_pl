@@ -98,7 +98,7 @@ const KALKULATORY = {
   dach:     [['dach', 'kalkulatorze dachu']],
   balkon:   [['balkon', 'kalkulatorze remontu balkonu'], ['taras', 'kalkulatorze tarasu']],
   okna:     [['wymiana-okien', 'kalkulatorze wymiany okien']],
-  instalacje: [['klimatyzacja', 'kalkulatorze klimatyzacji i wentylacji'], ['modernizacja-ogrzewania', 'kalkulatorze modernizacji ogrzewania']],
+  instalacje: [['klimatyzacja', 'kalkulatorze klimatyzacji i wentylacji'], ['modernizacja-ogrzewania', 'kalkulatorze modernizacji ogrzewania'], ['fotowoltaika', 'kalkulatorze fotowoltaiki']],
 };
 const KALKULATOR_PODLOGI = ['panele-podlogowe', 'kalkulatorze paneli i deski podłogowej'];
 const PODLOGA_WYBOR = {
@@ -118,6 +118,7 @@ const doKalkulatora = (catId, work = null, city = null) => {
   const exact = work && Object.hasOwn(PODLOGA_WYBOR, work.id);
   let l = exact ? [KALKULATOR_PODLOGI, ...(KALKULATORY[catId] || [])] : (KALKULATORY[catId] || []);
   if (work && Object.hasOwn(OGRZEWANIE_WYBOR, work.id)) l = [['modernizacja-ogrzewania', 'kalkulatorze modernizacji ogrzewania'], ...l.filter(([s]) => s !== 'modernizacja-ogrzewania')];
+  if (work?.id === 'fotowoltaika') l = [['fotowoltaika', 'kalkulatorze fotowoltaiki'], ...l.filter(([s]) => s !== 'fotowoltaika')];
   if (!l.length) return '';
   return `<p class="krok-cena" style="margin-top:1.2rem">Policz swój zakres w ${l
     .map(([slug, nazwa]) => {
