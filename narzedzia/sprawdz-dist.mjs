@@ -7,10 +7,20 @@ import { PORADNIKI } from '../src/pages-guides.mjs';
 import { slugify } from '../src/pages-service.mjs';
 import { guideImage } from '../src/photo-guides.mjs';
 import { GUIDE_GROUPS } from '../src/guide-groups.mjs';
+import { CALCS } from '../src/pages-calc.mjs';
+import { Script } from 'node:vm';
 
 const root = 'dist';
 const errors = [];
 let checkedPages = 0;
+let checkedScripts = 0;
+const verifiedScripts = new Set();
+const scriptCheck = (text, filename) => {
+  if (verifiedScripts.has(text)) return;
+  verifiedScripts.add(text);
+  try { new Script(text, { filename }); checkedScripts++; }
+  catch (error) { errors.push('Niepoprawny JavaScript: ' + filename + ': ' + error.message); }
+};
 const exists = (relative) => {
   if (!existsSync(join(root, relative))) errors.push('Brak pliku: ' + relative);
 };
@@ -20,6 +30,16 @@ const html = (relative, predicates = []) => {
   const text = readFileSync(join(root, relative), 'utf8');
   for (const [value, name] of predicates) {
     if (!text.includes(value)) errors.push(relative + ': brak ' + name);
+  }
+  for (const match of text.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
+    const attrs = match[1];
+    if (/\bsrc\s*=/i.test(attrs)) continue;
+    if (/type\s*=\s*["']application\/ld\+json["']/i.test(attrs)) {
+      try { JSON.parse(match[2]); }
+      catch (error) { errors.push('Niepoprawne JSON-LD: ' + relative + ': ' + error.message); }
+    } else if (!/\btype\s*=/i.test(attrs) || /type\s*=\s*["'](?:text|application)\/javascript["']/i.test(attrs)) {
+      scriptCheck(match[2], relative);
+    }
   }
   checkedPages++;
 };
@@ -177,6 +197,10 @@ html('podlogi/wylewka-cementowa/warszawa/index.html', [
   ['class="service-cost-chart"', 'miejskiego podziału ceny'],
 ]);
 
+const calculatorSlugs = [...new Set(['remont-mieszkania', 'lazienka', 'wylewka', ...CALCS.map(calc => calc.slug)])];
+for (const slug of calculatorSlugs) html('kalkulator/' + slug + '/index.html');
+exists('assets/kalkulator.js');
+if (existsSync(join(root, 'assets/kalkulator.js'))) scriptCheck(readFileSync(join(root, 'assets/kalkulator.js'), 'utf8'), 'assets/kalkulator.js');
 exists('sitemap.xml');
 exists('robots.txt');
 exists('stan-wdrozenia.json');
@@ -189,7 +213,7 @@ if (existsSync(join(root, 'sitemap.xml'))) {
 if (existsSync(join(root, 'stan-wdrozenia.json'))) {
   const release = JSON.parse(readFileSync(join(root, 'stan-wdrozenia.json'), 'utf8'));
   if (!/^[a-f0-9]{16}$/.test(release.build_id)) errors.push('Niepoprawny identyfikator wydania');
-  if (release.total_services !== works.works.length || release.guide_count !== PORADNIKI.length) {
+  if (release.total_services !== works.works.length || release.guide_count !== PORADNIKI.length || release.calculator_count !== calculatorSlugs.length || release.city_count !== cities.length || release.category_count !== works.categories.length) {
     errors.push('Niezgodne liczniki pliku stanu wdrożenia');
   }
 }
@@ -198,5 +222,5 @@ if (errors.length) {
   process.exitCode = 1;
 } else {
   console.log('Wynik dist OK: ' + (3 + works.categories.length + PORADNIKI.length + works.works.length * (cities.length + 1))
-    + ' stron głównych/katalogowych/cenowych, ' + checkedPages + ' stron sprawdzonych treścią.');
+    + ' stron głównych/katalogowych/cenowych, ' + checkedPages + ' stron sprawdzonych treścią, ' + checkedScripts + ' unikatowych skryptów JavaScript.');
 }
