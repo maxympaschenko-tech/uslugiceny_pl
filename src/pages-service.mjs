@@ -86,7 +86,7 @@ const poradnikDlaPracy = (w) => {
 // stawkę za jednostkę, ale nie dowie się, ile wyjdzie u niego. Ta mapa łączy
 // kategorię z kalkulatorem, który liczy jej zakres.
 const KALKULATORY = {
-  demont:   [['remont-mieszkania', 'kalkulatorze remontu mieszkania']],
+  demont:   [['demontaz-i-wywoz-gruzu', 'kalkulatorze demontażu i wywozu gruzu'], ['remont-mieszkania', 'kalkulatorze remontu mieszkania']],
   walls:    [['gladzie-i-tynki', 'kalkulatorze gładzi i tynków'], ['malowanie', 'kalkulatorze malowania']],
   floor:    [['wylewka', 'kalkulatorze wylewki'], ['remont-mieszkania', 'kalkulatorze remontu mieszkania']],
   tiles:    [['plytki', 'kalkulatorze płytek'], ['lazienka', 'kalkulatorze łazienki']],
@@ -644,6 +644,7 @@ export function categoryPage({ cat, works, units, unitPrice, podlinkuj = (x) => 
   <h1>${ikona(cat.id)} ${cat.name}</h1>
   <p class="lede">${cat.lead}</p>
   ${grafikaKategorii(cat)}
+  ${cat.id === 'demont' ? `<p class="krok-cena">Planujesz rozbiórkę przed remontem? <a href="${R}kalkulator/demontaz-i-wywoz-gruzu/">Oblicz koszt demontażu i wywozu gruzu</a> w wybranym mieście.</p>` : ''}
   ${cat.id === 'plumbing' ? `<p class="krok-cena">Planujesz prace hydrauliczne? <a href="${R}kalkulator/instalacja-wod-kan/">Oblicz koszt instalacji wod-kan i montażu urządzeń</a> w wybranym mieście.</p>` : ''}
   ${cat.id === 'electric' ? `<p class="krok-cena">Planujesz instalację? <a href="${R}kalkulator/instalacja-elektryczna/">Oblicz koszt punktów, rozdzielnicy i pozostałych prac</a> w wybranym mieście.</p>` : ''}
   ${cat.id === 'floor' ? `<p class="krok-cena">Planujesz wymianę podłogi? <a href="${R}kalkulator/panele-podlogowe/">Oblicz koszt paneli, deski i listew</a> wraz z przygotowaniem podłoża.</p>` : ''}
