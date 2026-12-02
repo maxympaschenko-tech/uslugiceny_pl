@@ -40,6 +40,16 @@ html('kalkulator/panele-podlogowe/index.html', [
   ['name="trim"', 'długości listew'],
   ['name="demont"', 'opcji demontażu'],
   ['name="poziom"', 'opcji wyrównania podłoża'],
+  ['/podlogi/montaz-paneli-podlogowych/', 'odnośnika do stawki montażu paneli'],
+]);
+html('uslugi/podlogi/index.html', [
+  ['/kalkulator/panele-podlogowe/', 'odnośnika do kalkulatora podłóg'],
+]);
+html('podlogi/montaz-paneli-podlogowych/warszawa/index.html', [
+  ['/kalkulator/panele-podlogowe/?city=warszawa&amp;finish=panele', 'kalkulatora z wybranym miastem i okładziną'],
+]);
+html('podlogi/montaz-deski-podlogowej/index.html', [
+  ['/kalkulator/panele-podlogowe/?finish=parkiet', 'kalkulatora z wybraną deską'],
 ]);
 html('poradnik/index.html', [
   ['class="guide-topics"', 'nawigacji tematycznej'],
