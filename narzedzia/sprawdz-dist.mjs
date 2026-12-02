@@ -89,7 +89,7 @@ for (const slug of ['instalacja-wod-kan', 'instalacja-elektryczna', 'panele-podl
   ]);
 }
 const calculatorGuidePairs = {
-  'instalacja-wod-kan': ['remont-lazienki-krok-po-kroku', 'remont-kuchni-krok-po-kroku'],
+  'instalacja-wod-kan': ['instalacja-wodno-kanalizacyjna-krok-po-kroku', 'remont-lazienki-krok-po-kroku', 'remont-kuchni-krok-po-kroku'],
   'instalacja-elektryczna': ['instalacja-elektryczna-krok-po-kroku', 'wykonczenie-mieszkania-krok-po-kroku'],
   'panele-podlogowe': ['ukladanie-paneli-podlogowych-krok-po-kroku', 'montaz-listew-przypodlogowych-krok-po-kroku'],
 };
