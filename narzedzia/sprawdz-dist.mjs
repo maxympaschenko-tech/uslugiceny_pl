@@ -28,6 +28,15 @@ html('index.html', [
   ['class="home-media-guides"', 'ilustrowanej galerii poradników'],
   ['class="home-media-categories"', 'ilustrowanej galerii usług'],
 ]);
+html('cennik/index.html', [
+  ['id="szukaj-w-cenniku"', 'wyszukiwarki cennika'],
+  ['id="cennik-category"', 'filtra kategorii'],
+  ['id="cennik-unit"', 'filtra jednostek'],
+  ['id="cennik-reset"', 'resetu filtrów'],
+  ['data-unit="m2-5cm"', 'oddzielnej jednostki wylewki 5 cm'],
+  ['data-export-csv', 'eksportu CSV'],
+  ...works.categories.map(category => ['data-cennik-group="' + category.id + '"', 'grupy ' + category.name]),
+]);
 html('uslugi/index.html', [
   ['id="service-filter"', 'wyszukiwarki usług'],
   ['id="service-filter-status"', 'licznika wyników usług'],
