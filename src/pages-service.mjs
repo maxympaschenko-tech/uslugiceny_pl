@@ -667,6 +667,12 @@ export function servicesIndex({ categories, works, units, unitPrice }) {
   <h1>Wszystkie roboty</h1>
   <p class="lede">${works.length} pozycji w ${categories.length} kategoriach, każda ze stawką rozbitą na robociznę i materiał oraz cenami w dziesięciu miastach.</p>
   <p class="section-note">Wolisz wszystko na jednej stronie, bez klikania? Zobacz <a href="${R}cennik/">pełne zestawienie</a> z przelicznikiem na miasto albo <a href="${R}struktura-kosztow/">udział robocizny i materiału</a> w każdej pozycji.</p>
+  <div class="guide-filter-wrap" role="search">
+    <label for="service-filter"><strong>Znajdź usługę w cenniku</strong></label>
+    <input type="search" id="service-filter" placeholder="Np. malowanie, montaż drzwi, płytki" autocomplete="off" aria-controls="service-list">
+    <p class="guide-search-status" id="service-filter-status" role="status" aria-live="polite">Wszystkie ${works.length} pozycji</p>
+  </div>
+  <div id="service-list">
   ${categories
     .map((cat) => {
       const list = works.filter((w) => w.cat === cat.id);
@@ -682,6 +688,38 @@ ${grafikaKategorii(cat, true)}
         .join('')}</div></div>`;
     })
     .join('')}
+  </div>
 </div></section>`,
+    script: `(function(){
+      const input = document.getElementById('service-filter');
+      const status = document.getElementById('service-filter-status');
+      const list = document.getElementById('service-list');
+      if (!input || !status || !list) return;
+      const normalize = value => String(value).toLocaleLowerCase('pl-PL').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/ł/g, 'l');
+      const groups = Array.from(list.querySelectorAll('.service-category-entry')).map(group => ({
+        group,
+        title: normalize(group.querySelector('h2').textContent),
+        links: Array.from(group.querySelectorAll('.city-links a')).map(link => ({link, label: normalize(link.textContent)}))
+      }));
+      function filter(){
+        const tokens = normalize(input.value.trim()).split(/\\s+/).filter(Boolean);
+        let total = 0;
+        for (const record of groups) {
+          let count = 0;
+          for (const item of record.links) {
+            const match = tokens.every(token => (item.label + ' ' + record.title).includes(token));
+            item.link.hidden = !match;
+            item.link.style.display = match ? '' : 'none';
+            if (match) count++;
+          }
+          record.group.hidden = count === 0;
+          record.group.style.display = count ? '' : 'none';
+          total += count;
+        }
+        status.textContent = total ? 'Liczba wyników: ' + total : 'Brak wyników. Spróbuj wpisać krótszą nazwę usługi.';
+      }
+      input.addEventListener('input', filter);
+      if (input.value) filter();
+    })();`,
   });
 }
