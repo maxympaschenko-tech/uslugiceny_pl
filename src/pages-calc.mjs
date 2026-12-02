@@ -12,6 +12,45 @@ const YEAR = Number(SITE.updated.slice(0, 4)) || new Date().getFullYear();
 
 export const CALCS = [
   {
+    slug: 'modernizacja-ogrzewania',
+    manualBudget: true,
+    h1: 'Kalkulator kosztów modernizacji ogrzewania',
+    title: `Kalkulator modernizacji ogrzewania ${YEAR}: pompa ciepła i kocioł`,
+    desc: 'Oszacuj montaż pompy ciepła lub wymianę kotła, punkty C.O. i montaż grzejników. Dodaj własną wycenę urządzeń; porównaj 10 miast.',
+    lede: 'Porównaj koszt robót instalacyjnych w swoim mieście. Wpisz osobno kwotę za urządzenia z oferty dostawcy, aby oszacować łączny budżet bez zgadywania ich cen.',
+    cityExample: {"label":"Montaż pompy ciepła, 6 punktów C.O. i 6 grzejników","params":{"source":"pompa","punkty":6,"grzejniki":6,"equipment":0},"lines":[["pompa_ciepla",1],["instalacja_co",6],["grzejnik",6]],"note":"Wyłącznie montaż i materiały instalacyjne według modelu, bez zakupu urządzeń i grzejników."},
+    relatedPrices: [["instalacje-i-klimatyzacja/montaz-pompy-ciepla-powietrznej/","Montaż pompy ciepła powietrznej"],["instalacje-i-klimatyzacja/wymiana-kotla-gazowego/","Wymiana kotła gazowego"],["instalacje-i-klimatyzacja/punkt-instalacji-centralnego-ogrzewania/","Punkt instalacji centralnego ogrzewania"],["hydraulika/montaz-grzejnika/","Montaż grzejnika"]],
+    relatedGuides: [
+      ['modernizacja-ogrzewania-krok-po-kroku', 'Modernizacja ogrzewania krok po kroku', 'Zaplanuj zakres instalacji, dobór urządzeń przez fachowca i odbiór.']
+    ],
+    kontekst: [
+      ['Montaż to nie cena urządzenia','Stawki modelowe obejmują robociznę i przewidziane w bazie materiały instalacyjne. Cena samej pompy, kotła i grzejników nie jest automatycznie doliczana. Wpisz sumę zakupu urządzeń z rzeczywistej oferty, bez pozycji już zawartych w kosztorysie. Kwota ta nie podlega współczynnikowi miasta.'],
+      ['Punkty C.O. i grzejniki','Liczbę punktów instalacji uzgodnij z wykonawcą. Montaż grzejników jest odrębną pozycją; nie dodawaj go, jeśli został już rozliczony w cenie punktu. Jeśli wymieniasz tylko grzejniki, wybierz wariant bez wymiany źródła ciepła.'],
+      ['Zakres i dobór urządzeń','Kalkulator nie dobiera mocy, temperatur, zabezpieczeń ani sposobu podłączenia instalacji. Nie ocenia też możliwości stosowania kotła w danej lokalizacji. Dobór urządzeń, obowiązujące wymagania, prace gazowe i elektryczne, odbiór oraz uruchomienie pozostaw uprawnionym fachowcom. Koszty projektu, prac dodatkowych i dokumentacji ustal osobno.']
+    ],
+    faq: [
+      ['Czy cena pompy ciepła jest wliczona?','Nie automatycznie. Podaj kwotę zakupu urządzeń z własnej oferty. Wynik pokaże ją osobno od modelowego kosztu montażu.'],
+      ['Czy kalkulator oblicza oszczędności energii?','Nie. To budżet inwestycji, a nie prognoza zużycia energii ani opłacalności.'],
+      ['Czy można policzyć tylko montaż grzejników?','Tak. Wybierz bez wymiany źródła ciepła i wpisz liczbę grzejników oraz ewentualnych punktów C.O.'],
+      ['Czy kalkulator uwzględnia dotacje?','Nie. Nie odejmuje dotacji ani ulg. Sprawdź aktualne warunki programu i uprawnienia niezależnie od kosztorysu.']
+    ],
+    fields: (opts) => `
+      ${select({name:'city',label:'Miasto',options:opts})}
+      ${select({name:'source',label:'Zakres wymiany źródła ciepła',options:[{v:'pompa',t:'Montaż pompy ciepła'},{v:'kociol',t:'Wymiana kotła gazowego'},{v:'bez',t:'Bez wymiany źródła ciepła'}]})}
+      <div class="fields-2">
+        ${field({name:'punkty',label:'Punkty C.O. rozliczane osobno',value:6,min:0,max:1000,step:1,suffix:'pkt'})}
+        ${field({name:'grzejniki',label:'Montaż grzejników',value:6,min:0,max:1000,step:1,suffix:'szt.'})}
+      </div>
+      ${field({name:'equipment',label:'Zakup urządzeń — własna wycena',value:0,min:0,max:10000000,step:.01,suffix:'zł',hint:'0 = nie uwzględniam zakupu. Wpisz sumę z oferty dostawcy.'})}`,
+    logic: `
+      if (v.source === 'pompa') add('pompa_ciepla', 1);
+      if (v.source === 'kociol') add('kociol_gazowy', 1);
+      add('instalacja_co', v.punkty || 0);
+      add('grzejnik', v.grzejniki || 0);
+      window.__area = 0;
+      window.__sub = 'Modernizacja ogrzewania · montaż i materiały instalacyjne';`,
+  },
+  {
     slug: 'taras',
     h1: 'Kalkulator kosztów tarasu drewnianego i kompozytowego',
     title: `Kalkulator tarasu ${YEAR}: drewno, kompozyt i legary`,
@@ -995,7 +1034,9 @@ export function calcPage({ c, cityOptions, W_JSON, CITY_MAP, sourceFlag }) {
       <h2>Parametry</h2>
       <form id="calc">${c.fields(cityOptions)}</form>
     </div>
-    <div class="sticky-sheet">${estimateSheet({ title: c.h1, sub: '' })}</div>
+    <div class="sticky-sheet">${estimateSheet({ title: c.h1, sub: '' })}
+      ${c.manualBudget ? `<div class="panel" id="manual-budget" style="margin-top:1rem"><h2>Budżet z zakupem urządzeń</h2><ul class="rows"><li><span>Montaż i materiały instalacyjne</span><strong data-installation-total>—</strong></li><li><span>Zakup urządzeń (własna kwota)</span><strong data-equipment-total>—</strong></li></ul><div class="total" role="status" aria-live="polite"><span class="t-label">Łączny budżet</span><span class="t-val" data-combined-total>—</span></div><p class="section-note" data-equipment-note>Zakup urządzeń nie jest wyceniany przez portal.</p></div>` : ''}
+    </div>
   </div>
 
   ${cityExampleTable(c, W_JSON, CITY_MAP)}
@@ -1041,6 +1082,12 @@ const CITIES = ${CITY_MAP};
     ${c.logic}
     const est = estimate(W, L, coef, level.k);
     drawEstimate(sheet, W, est, { perUnit: window.__area, unit: ${JSON.stringify(c.priceUnit || 'm²')} });
+    ${c.manualBudget ? `const budget = document.getElementById('manual-budget');
+    const equipment = Math.max(0, v.equipment || 0);
+    budget.querySelector('[data-installation-total]').textContent = F(R(est.total)) + ' zł';
+    budget.querySelector('[data-equipment-total]').textContent = F(R(equipment)) + ' zł';
+    budget.querySelector('[data-combined-total]').textContent = F(R(est.total + equipment)) + ' zł';
+    budget.querySelector('[data-equipment-note]').textContent = equipment > 0 ? 'Łączny budżet obejmuje wpisaną kwotę urządzeń. Kosztorys powyżej dotyczy montażu.' : 'Nie wpisano ceny zakupu urządzeń — budżet jest niepełny.';` : ''}
     sheet.querySelector('[data-sheet-title]').textContent = cityName;
     sheet.querySelector('[data-sheet-sub]').textContent = window.__sub + ' · standard: ' + level.name.toLowerCase();
   });
@@ -1098,6 +1145,7 @@ const GRUPY = [
       ['ogrodzenie', 'Ogrodzenie', 'Przęsła na metry bieżące plus podmurówka, brama i furtka.'],
       ['taras', 'Taras drewniany i kompozytowy', 'Deska, podkonstrukcja z legarami i montaż balustrady.'],
       ['balkon', 'Remont balkonu', 'Skucie, hydroizolacja ze spadkami, płytki mrozoodporne i balustrada.'],
+      ['modernizacja-ogrzewania', 'Modernizacja ogrzewania', 'Montaż pompy lub kotła, punkty C.O., grzejniki oraz własna cena urządzeń.'],
       ['klimatyzacja', 'Klimatyzacja i wentylacja', 'Split, multi-split, rekuperacja i kanały.'],
     ],
   },
