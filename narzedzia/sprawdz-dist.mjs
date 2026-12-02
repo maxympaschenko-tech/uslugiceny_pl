@@ -34,6 +34,21 @@ html('uslugi/index.html', [
 ]);
 html('kalkulatory/index.html', [
   ['/kalkulator/panele-podlogowe/', 'odnośnika do kalkulatora podłóg'],
+  ['/kalkulator/instalacja-elektryczna/', 'odnośnika do kalkulatora instalacji elektrycznej'],
+]);
+html('kalkulator/instalacja-elektryczna/index.html', [
+  ['name="punkty"', 'liczby punktów'],
+  ['name="bruzdy"', 'długości bruzd'],
+  ['name="rozdzielnice"', 'liczby rozdzielnic'],
+  ['name="lampy"', 'liczby opraw'],
+  ['name="ogrzewanie"', 'powierzchni ogrzewania'],
+  ['/elektryka/punkt-elektryczny/', 'odnośnika do cennika punktów'],
+]);
+html('uslugi/elektryka/index.html', [
+  ['/kalkulator/instalacja-elektryczna/', 'kalkulatora instalacji elektrycznej'],
+]);
+html('elektryka/punkt-elektryczny/warszawa/index.html', [
+  ['/kalkulator/instalacja-elektryczna/?city=warszawa', 'kalkulatora z wybranym miastem'],
 ]);
 html('kalkulator/panele-podlogowe/index.html', [
   ['name="finish"', 'wyboru okładziny'],
