@@ -899,5 +899,80 @@
         "W kalkulatorze paneli podaj powierzchnię, listwy i miasto. Zaznacz potrzebny demontaż i wyrównanie, a osobno dolicz wydatki nieobjęte modelem."
       ]
     ]
+  },
+  {
+    "slug": "jak-wycenic-instalacje-elektryczna",
+    "h1": "Jak wycenić instalację elektryczną w mieszkaniu?",
+    "title": "Koszt instalacji elektrycznej: jak policzyć punkty i budżet",
+    "desc": "Jak porównać oferty elektryków: liczba punktów, rozdzielnica, bruzdy, montaż lamp, materiały i pomiary. Przykładowy kosztorys.",
+    "lede": "Dwie oferty z identyczną ceną punktu mogą różnić się całkowitym kosztem o tysiące złotych. Kluczem jest porównanie zakresu, a nie tylko stawki jednostkowej.",
+    "czas": "PT30M",
+    "opracowano": "2026-12",
+    "kosztWorkId": "punkt_elektryczny",
+    "wstep": "Poradnik służy do planowania budżetu i rozmowy z wykonawcą, nie do samodzielnego projektowania lub wykonywania instalacji. Przykłady są modelowe i oparte na bazie cen portalu. Podane 30 minut dotyczy przygotowania wstępnej listy kosztów.",
+    "kroki": [
+      {
+        "t": "Przygotuj listę punktów dla każdego pomieszczenia",
+        "w": "punkt_elektryczny",
+        "txt": "Zapisz potrzeby mieszkańców: miejsca gniazd, oświetlenia, włączników oraz urządzeń wymagających zasilania. Uzgodnij z elektrykiem, jak definiuje punkt i czy zestaw kilku gniazd liczy jako jedną czy kilka pozycji. Lista jest materiałem do wyceny; dobór obwodów i zabezpieczeń pozostaw osobie z odpowiednimi kwalifikacjami."
+      },
+      {
+        "t": "Ustal, co zawiera cena punktu",
+        "w": null,
+        "txt": "Poproś o rozbicie stawki na pracę, przewody, puszki i osprzęt. Sprawdź, czy wycena obejmuje przygotowanie trasy i montaż końcowy. Jeżeli jeden wykonawca podaje samą robociznę, a drugi cenę z materiałami, sprowadź obie oferty do wspólnego zakresu przed porównaniem."
+      },
+      {
+        "t": "Wyjaśnij koszt rozdzielnicy",
+        "w": "rozdzielnica",
+        "txt": "Ustal, czy oferta obejmuje obudowę, wyposażenie i montaż rozdzielnicy, czy jedynie pracę. Nie dobieraj zabezpieczeń na podstawie ceny: zakres musi wynikać z oceny instalacji i projektu przygotowanego przez fachowca. W modelu portalu rozdzielnica jest osobną pozycją."
+      },
+      {
+        "t": "Oddziel bruzdowanie tylko wtedy, gdy nie jest już w cenie",
+        "w": "bruzdowanie",
+        "txt": "Wykonawca powinien określić, czy przygotowanie tras jest wliczone w punkt. Jeśli jest osobno rozliczane, zapisz uzgodnioną długość i warunki. Nie naliczaj tej samej czynności dwukrotnie. Przy ingerencji w elementy konstrukcyjne potrzebna jest wcześniejsza ocena dopuszczalnego zakresu prac."
+      },
+      {
+        "t": "Rozlicz montaż opraw i zakup lamp oddzielnie",
+        "w": "montaz_lampy",
+        "txt": "Zanotuj liczbę opraw, które faktycznie mają zostać zamontowane przez wykonawcę. Sprawdź, czy cena punktu oświetleniowego obejmuje także końcowy montaż oprawy. W bazie portalu stawka za montaż lampy dotyczy pracy; zakup lamp nie wchodzi do tego modelu."
+      },
+      {
+        "t": "Dopisz pomiary, dokumentację i naprawy powierzchni",
+        "w": null,
+        "txt": "Uzgodnij z fachowcem zakres badań odbiorczych i dokumentów oraz ich cenę. Sprawdź też koszty napraw tynków, malowania, transportu i usunięcia odpadów. Kalkulator nie zawiera osobnych stawek dla wszystkich tych czynności. W budżecie uwzględnij je na podstawie rzeczywistych ofert."
+      },
+      {
+        "t": "Porównaj przykładowy kosztorys",
+        "w": null,
+        "txt": "Przy bazowej stawce portalu 30 punktów po 154 zł to 4620 zł, jedna rozdzielnica 1770 zł, a montaż pięciu lamp po 75 zł to 375 zł. Razem daje to 6765 zł, w tym 5125 zł robocizny i 1640 zł materiałów. Przykład nie obejmuje bruzd rozliczanych osobno, zakupu lamp, projektu ani pomiarów. W kalkulatorze wybierz miasto, by zastosować regionalne współczynniki."
+      },
+      {
+        "t": "Zatwierdź zakres przed rozpoczęciem prac",
+        "w": null,
+        "txt": "Porównaj co najmniej dwie szczegółowe wyceny według tych samych ilości. Ustal zasady akceptacji zmian, terminy płatności, sposób odbioru oraz dokumentację. Nie traktuj najniższej ceny jako jedynego kryterium. Wszelkie zmiany techniczne i bezpieczeństwo instalacji pozostaw osobie z odpowiednimi kwalifikacjami."
+      }
+    ],
+    "faq": [
+      [
+        "Co to jest punkt elektryczny w kosztorysie?",
+        "To jednostka rozliczeniowa, której zakres ustala wykonawca. Nie ma podstaw, by automatycznie utożsamiać wszystkie punkty z identycznym zakresem pracy."
+      ],
+      [
+        "Czy rozdzielnica jest wliczona w cenę punktu?",
+        "W kalkulatorze portalu jest osobną pozycją. W konkretnej ofercie należy sprawdzić przyjęty sposób rozliczenia."
+      ],
+      [
+        "Czy koszt 6765 zł to cena pełnej instalacji?",
+        "Nie. Jest to modelowy przykład dla 30 punktów, jednej rozdzielnicy i pięciu opraw przy bazowych stawkach. Nie obejmuje wszystkich możliwych kosztów."
+      ],
+      [
+        "Czy wycena zawiera pomiary?",
+        "Nasz kalkulator nie uwzględnia osobnej ceny pomiarów. Ich wymagany zakres i rozliczenie uzgodnij z fachowcem."
+      ],
+      [
+        "Dlaczego kwoty różnią się między miastami?",
+        "Model portalu stosuje regionalne współczynniki robocizny i materiałów. Są orientacyjne, a faktyczna cena zależy od zakresu oraz oferty wykonawcy."
+      ]
+    ]
   }
 ]
