@@ -1,7 +1,7 @@
 // Proste kalkulatory jednego zakresu robót: malowanie, płytki, gładzie.
 // Każdy dostaje własny adres, bo każdy odpowiada na inne zapytanie w wyszukiwarce.
 // Silnik wyceny jest wspólny, różni się tylko formularz i sposób liczenia ilości.
-import { layout, estimateSheet, calcScript, field, select, check } from './templates.mjs';
+import { layout, estimateSheet, calcScript, field, select, check, money } from './templates.mjs';
 import { SITE } from './config.mjs';
 import { guideImage } from './photo-guides.mjs';
 
@@ -13,6 +13,7 @@ const YEAR = Number(SITE.updated.slice(0, 4)) || new Date().getFullYear();
 export const CALCS = [
   {
     slug: 'instalacja-wod-kan',
+    cityExample: {"label":"4 punkty wod-kan, kabina, WC ze stelażem, umywalka i 2 baterie","params":{"punkty":4,"wanny":0,"kabiny":1,"odplywy":0,"wc":1,"umywalki":1,"baterie":2,"pralki":0,"grzejniki":0},"lines":[["punkt_wod_kan",4],["montaz_kabiny",1],["montaz_wc",1],["montaz_umywalki",1],["montaz_baterii",2]],"note":"Bez zakupu urządzeń i bez dodatkowych prac wykończeniowych."},
     relatedGuides: [
       [
         "remont-lazienki-krok-po-kroku",
@@ -78,6 +79,7 @@ export const CALCS = [
   },
   {
     slug: 'instalacja-elektryczna',
+    cityExample: {"label":"30 punktów, 1 rozdzielnica i montaż 5 lamp","params":{"punkty":30,"bruzdy":0,"rozdzielnice":1,"lampy":5,"ogrzewanie":0},"lines":[["punkt_elektryczny",30],["rozdzielnica",1],["montaz_lampy",5]],"note":"Bez zakupu lamp, osobno rozliczanych bruzd, projektu i pomiarów."},
     relatedGuides: [
       [
         "instalacja-elektryczna-krok-po-kroku",
@@ -134,6 +136,7 @@ export const CALCS = [
   },
   {
     slug: 'panele-podlogowe',
+    cityExample: {"label":"20 m² paneli i 17 m listew przypodłogowych","params":{"area":20,"trim":17,"finish":"panele","level":"standard","demont":0,"poziom":0},"lines":[["panele",20],["listwy",17]],"note":"Bez demontażu, wyrównania, zapasu na docinki i dodatkowych akcesoriów."},
     relatedGuides: [
       [
         "ukladanie-paneli-podlogowych-krok-po-kroku",
@@ -800,6 +803,40 @@ export const CALCS = [
   },
 ];
 
+// Statyczne zestawienie przy tym samym zakresie i standardzie, według modelu kalkulatora.
+function cityExampleTable(c, W_JSON, CITY_MAP) {
+  const example = c.cityExample;
+  if (!example) return '';
+  const W = JSON.parse(W_JSON);
+  const cities = JSON.parse(CITY_MAP);
+  const rows = Object.entries(cities).map(([slug, [coef, name]]) => {
+    let labour = 0, material = 0;
+    for (const [id, qty] of example.lines) {
+      const work = W.byId[id];
+      if (!work || work.perCm) throw new Error('Niepoprawna pozycja przykładu: ' + id);
+      labour += work.labour * coef * qty;
+      material += work.material * (1 + (coef - 1) * 0.2) * qty;
+    }
+    return { slug, name, labour, material, total: labour + material };
+  }).sort((a, b) => a.total - b.total);
+  const max = Math.max(...rows.map(row => row.total), 1);
+  const price = value => money(Math.round(value)) + ' zł';
+  return `<section class="calc-city-example" aria-labelledby="city-example-title">
+    <h2 id="city-example-title" style="margin-top:2.2rem">Ile kosztuje ten sam zakres w różnych miastach?</h2>
+    <p><strong>Przykład: ${example.label}.</strong> Standardowy wariant według bazy cenowej ${SITE.updated}. ${example.note}</p>
+    <p class="section-note">To porównanie modelowe, nie lokalne oferty wykonawców. Wybierz miasto, aby wczytać dokładnie ten zakres do kalkulatora.</p>
+    <div class="board-wrap"><table class="board">
+      <caption class="section-note">Porównanie kosztów w PLN — od najniższej do najwyższej wyceny modelowej</caption>
+      <thead><tr><th scope="col">Miasto</th><th scope="col">Robocizna</th><th scope="col">Materiały</th><th scope="col">Razem</th></tr></thead>
+      <tbody>${rows.map(row => {
+        const params = new URLSearchParams({ city: row.slug, ...example.params }).toString().replace(/&/g, '&amp;');
+        return `<tr><th scope="row"><a href="${R}kalkulator/${c.slug}/?${params}#calc">${row.name}</a></th><td class="num">${price(row.labour)}</td><td class="num">${price(row.material)}</td><td class="num"><strong>${price(row.total)}</strong><div class="service-cost-track" aria-hidden="true"><span class="service-cost-labour" style="width:${(row.total / max * 100).toFixed(1)}%"></span></div></td></tr>`;
+      }).join('')}</tbody>
+    </table></div>
+    <p class="section-note">Kwoty zaokrąglono do pełnych złotych; suma może różnić się o 1 zł od sumy zaokrąglonych składników.</p>
+  </section>`;
+}
+
 export function calcPage({ c, cityOptions, W_JSON, CITY_MAP, sourceFlag }) {
   if (c.wlasnyWynik) return materialyPage({ c, sourceFlag });
   return layout({
@@ -823,6 +860,8 @@ export function calcPage({ c, cityOptions, W_JSON, CITY_MAP, sourceFlag }) {
     </div>
     <div class="sticky-sheet">${estimateSheet({ title: c.h1, sub: '' })}</div>
   </div>
+
+  ${cityExampleTable(c, W_JSON, CITY_MAP)}
 
   ${(c.kontekst || []).map(([t, p]) => `<h2 style="margin-top:2.2rem">${t}</h2><p class="section-note">${p}</p>`).join('')}
 
