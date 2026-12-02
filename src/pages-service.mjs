@@ -596,14 +596,35 @@ const COEF = ${city.coef};
 /* ---------- strona kategorii ---------- */
 
 export function categoryPage({ cat, works, units, unitPrice, podlinkuj = (x) => x }) {
-  const rows = works
-    .map((w) => {
-      const p = unitPrice(w.id, 1, 1, w.perCm ? 5 : 1);
-      return `<tr><td data-v="${w.name}"><a href="${R}${cat.slug}/${slugify(w.name)}/">${w.name}</a></td>
-<td class="num" data-v="${units[w.unit].name}">${units[w.unit].name}</td>
-<td class="num" data-v="${p.labour + p.material}"><b>${money(Math.round(p.labour + p.material))} zł</b></td></tr>`;
-    })
-    .join('');
+  // Grupujemy tylko porównywalne jednostki, wylewki mają odrębny zakres 5 cm.
+  const groups = new Map();
+  const dane = works.map(w => {
+    const p = unitPrice(w.id, 1, 1, w.perCm ? 5 : 1);
+    const total = p.labour + p.material;
+    const key = w.unit + (w.perCm ? '-5cm' : '');
+    const label = units[w.unit].name + (w.perCm ? ' (warstwa 5 cm)' : '');
+    const row = { w, p, total };
+    if (!groups.has(key)) groups.set(key, { label, rows: [] });
+    groups.get(key).rows.push(row);
+    return row;
+  });
+  const price = n => money(Math.round(n)) + ' zł';
+  const tabele = [...groups.entries()].map(([key, group]) => {
+    const totals = group.rows.map(row => row.total);
+    const min = Math.min(...totals), max = Math.max(...totals);
+    const range = min === max ? price(min) : money(Math.round(min)) + '–' + price(max);
+    return `<section class="category-price-group" aria-labelledby="unit-${key}">
+      <h3 id="unit-${key}" style="margin:1.4rem 0 .4rem">Stawki za ${group.label}</h3>
+      <p class="section-note">${group.rows.length} ${odmien(group.rows.length, 'pozycja', 'pozycje', 'pozycji')} · ${group.rows.length > 1 ? 'Zakres stawek: ' : 'Stawka: '}<strong>${range}</strong></p>
+      <div class="board-wrap" tabindex="0" role="region" aria-label="Cennik za ${group.label}"><table class="board category-price-table">
+        <thead><tr><th scope="col" data-sort="off">Robota</th><th scope="col">Robocizna</th><th scope="col">Materiały</th><th scope="col">Razem</th></tr></thead>
+        <tbody>${group.rows.map(({ w, p, total }) => `<tr><td data-v="${w.name}"><a href="${R}${cat.slug}/${slugify(w.name)}/">${w.name}</a></td>
+          <td class="num" data-v="${p.labour}">${price(p.labour)}</td>
+          <td class="num" data-v="${p.material}">${p.material > 0 ? price(p.material) : '—'}</td>
+          <td class="num" data-v="${total}"><b>${price(total)}</b></td></tr>`).join('')}</tbody>
+      </table></div>
+    </section>`;
+  }).join('');
   return layout({
     title: tytul(`${cat.name} - cennik robót ${YEAR}`),
     // opis kategorii bywa dlugi, wiec ogon doklejamy tylko wtedy, gdy calosc miesci sie w snippecie
@@ -634,43 +655,22 @@ export function categoryPage({ cat, works, units, unitPrice, podlinkuj = (x) => 
   })()}
 
   <h2 style="margin-top:2rem">Stawki w tej kategorii</h2>
-  <p class="section-note">Średnie dla Polski razem z materiałem tam, gdzie kupuje go wykonawca. Kliknij pozycję, żeby zobaczyć rozbicie ceny i stawki w miastach.</p>
-  <div class="board-wrap"><table class="board" id="list">
-    <thead><tr><th data-sort="off">Robota</th><th>Jedn.</th><th>Średnio</th></tr></thead>
-    <tbody>${rows}</tbody>
-  </table></div>
-
+  <p class="section-note">Orientacyjne stawki bazowe dla Polski, pogrupowane według jednostki rozliczeniowej. Kliknij nagłówek kolumny cenowej, aby posortować pozycje w danej grupie. Znak „—” oznacza, że materiał lub produkt nie jest ujęty w stawce. Na stronie usługi sprawdzisz zakres i ceny w miastach.</p>
+  ${tabele}
   ${(() => {
-    // Podsumowanie kategorii liczone z danych: przy trzynastu dzialach
-    // czytelnik potrzebuje szybkiej orientacji, zanim wejdzie w pozycje.
-    const dane = works.map((w) => {
-      const p = unitPrice(w.id, 1, 1, w.perCm ? 5 : 1);
-      const suma = p.labour + p.material;
-      return { w, suma, udzialPracy: Math.round((p.labour / suma) * 100) };
-    });
-    const najtansza = dane.reduce((a, b) => (a.suma < b.suma ? a : b));
-    const najdrozsza = dane.reduce((a, b) => (a.suma > b.suma ? a : b));
-    const sredniUdzial = Math.round(dane.reduce((s, x) => s + x.udzialPracy, 0) / dane.length);
-    const bezMaterialu = dane.filter((x) => !x.w.material).length;
-    const jednostki = [...new Set(works.map((w) => units[w.unit].name))];
-
-    const komentarz =
-      sredniUdzial >= 70
-        ? `W tej kategorii płaci się przede wszystkim za pracę: średnio ${sredniUdzial}% stawki to robocizna. Dlatego ceny różnią się między miastami mocniej niż w kategoriach, gdzie dominuje materiał, a negocjacja dotyczy stawki ekipy, nie wyboru produktu.`
-        : sredniUdzial >= 45
-        ? `Robocizna i materiał ważą tu podobnie: średnio ${sredniUdzial}% kwoty to praca. Na końcową cenę wpływa zarówno wybór wykonawcy, jak i półka cenowa materiału.`
-        : `O cenie decyduje tu głównie materiał: praca to średnio ${sredniUdzial}% stawki. Największą oszczędność daje wybór produktu, a nie targowanie się o robociznę.`;
-
+    const valid = dane.filter(x => x.total > 0);
+    const avg = valid.length ? Math.round(valid.reduce((s, x) => s + x.p.labour / x.total, 0) / valid.length * 100) : 0;
+    const without = dane.filter(x => x.p.material === 0).length;
     return `<h2 style="margin-top:2rem">Ta kategoria w liczbach</h2>
-<div class="cards">
-  <div class="card"><h3>Rozpiętość stawek</h3><p class="big">${money(Math.round(najtansza.suma))}–${money(Math.round(najdrozsza.suma))}</p><p>zł za jednostkę. Najtaniej: ${najtansza.w.name.toLowerCase()}, najdrożej: ${najdrozsza.w.name.toLowerCase()}.</p></div>
-  <div class="card"><h3>Udział robocizny</h3><p class="big">${sredniUdzial}%</p><p>średnio w tej kategorii${bezMaterialu ? `, a ${odmien(bezMaterialu, 'jedna pozycja rozliczana jest', 'przy ' + bezMaterialu + ' pozycjach rozlicza się', 'przy ' + bezMaterialu + ' pozycjach rozlicza się')} wyłącznie robociznę` : ''}.</p></div>
-  <div class="card"><h3>Jednostki rozliczeń</h3><p class="big">${jednostki.length}</p><p>${jednostki.join(', ').replace(/\.$/, '')}. Sprawdź, czy oferta od ekipy używa tych samych.</p></div>
-</div>
-<p class="section-note" style="margin-top:1rem">${komentarz}</p>`;
+    <div class="cards">
+      <div class="card"><h3>Pozycje w cenniku</h3><p class="big">${dane.length}</p><p>Każda pozycja ma własny zakres i jednostkę rozliczenia.</p></div>
+      <div class="card"><h3>Udział robocizny</h3><p class="big">${avg}%</p><p>Średnia arytmetyczna udziałów w poszczególnych stawkach, bez ważenia wielkością zlecenia.</p></div>
+      <div class="card"><h3>Bez kosztu materiału</h3><p class="big">${without}</p><p>Pozycje, w których baza obejmuje wyłącznie robociznę.</p></div>
+    </div>
+    <p class="section-note" style="margin-top:1rem">Nie porównuj stawek za metr kwadratowy, metr bieżący, punkt lub sztukę bez przeliczenia ilości. Nawet w tej samej jednostce zakres robót może być różny. Wylewki z ceną zależną od grubości pokazujemy dla warstwy 5 cm.</p>`;
   })()}
 </div></section>`,
-    script: `bindSort(document.getElementById('list'));`,
+    script: `document.querySelectorAll('.category-price-table').forEach(bindSort);`,
   });
 }
 
@@ -703,7 +703,7 @@ ${grafikaKategorii(cat, true)}
 </div><div class="city-links">${list
         .map((w) => {
           const p = unitPrice(w.id, 1, 1, w.perCm ? 5 : 1);
-          return `<a href="${R}${cat.slug}/${slugify(w.name)}/">${w.name} <b>${money(Math.round(p.labour + p.material))} zł/${units[w.unit].name}</b></a>`;
+          return `<a href="${R}${cat.slug}/${slugify(w.name)}/">${w.name} <b>${money(Math.round(p.labour + p.material))} zł/${units[w.unit].name}${w.perCm ? " (5 cm)" : ""}</b></a>`;
         })
         .join('')}</div></div>`;
     })
