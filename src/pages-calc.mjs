@@ -12,6 +12,46 @@ const YEAR = Number(SITE.updated.slice(0, 4)) || new Date().getFullYear();
 
 export const CALCS = [
   {
+    slug: 'taras',
+    h1: 'Kalkulator kosztów tarasu drewnianego i kompozytowego',
+    title: `Kalkulator tarasu ${YEAR}: drewno, kompozyt i legary`,
+    desc: 'Oblicz koszt tarasu z deski drewnianej lub kompozytowej, podkonstrukcji i montażu balustrady. Porównaj ceny pracy i materiałów w 10 miastach.',
+    lede: 'Podaj powierzchnię tarasu, wybierz rodzaj deski i zdecyduj, czy potrzebujesz nowej podkonstrukcji. Kosztorys rozdzieli robociznę i materiały.',
+    cityExample: {"label":"20 m² tarasu z deski kompozytowej na legarach","params":{"area":20,"material":"kompozyt","konstrukcja":1,"balustrada":0,"level":"standard"},"lines":[["konstrukcja_tarasu",20],["deska_kompozytowa",20]],"note":"Bez zakupu balustrady, przygotowania podłoża i dodatkowych elementów."},
+    relatedPrices: [["balkony-i-tarasy/podkonstrukcja-tarasu-z-legarami/","Podkonstrukcja tarasu z legarami"],["balkony-i-tarasy/montaz-deski-kompozytowej/","Montaż deski kompozytowej"],["balkony-i-tarasy/montaz-deski-tarasowej-z-drewna/","Montaż deski tarasowej z drewna"],["balkony-i-tarasy/montaz-balustrady/","Montaż balustrady"]],
+    relatedGuides: [
+      ['remont-balkonu-krok-po-kroku','Remont balkonu krok po kroku','Przeczytaj o ocenie podłoża i odwodnieniu, jeśli planujesz taras na istniejącej płycie.']
+    ],
+    kontekst: [
+      ['Jak zmierzyć taras','Podaj powierzchnię netto, na której będą montowane deski. Przy nieregularnym kształcie podziel rzut na prostsze figury. Ilość materiału do zakupu, zapas na docinki, profile i pełne opakowania ustal osobno.'],
+      ['Drewno czy kompozyt?','W bazie cenowej z sierpnia 2026 r. stawka za montaż deski drewnianej wraz z modelowym materiałem wynosi 280 zł/m², a za kompozytową 375 zł/m², przed korektą miejską i standardem. Dla 20 m² z podkonstrukcją po 160 zł/m² daje to odpowiednio 8 800 i 10 700 zł. Rzeczywiste oferty zależą od systemu, gatunku i rodzaju deski oraz zakresu montażu.'],
+      ['Podkonstrukcja i bezpieczeństwo','Wyłącz koszt legarów tylko wtedy, gdy istniejąca podkonstrukcja została oceniona jako odpowiednia dla wybranego systemu. Projekt podpór, mocowań, odwodnienia, obciążeń i balustrad uzgodnij z fachowcem. Kalkulator nie dobiera rozwiązań konstrukcyjnych.'],
+      ['Co nie jest objęte kosztorysem','Wyrównanie gruntu, fundamenty, naprawa i uszczelnienie płyty, schody, dostawa, demontaż, dodatkowe akcesoria i zakup samej balustrady nie są odrębnymi pozycjami tego modelu. Pozycja balustrady dotyczy wyłącznie montażu. Unikaj podwójnego naliczania elementów zawartych już w ofercie.']
+    ],
+    faq: [
+      ['Czy kalkulator obejmuje legary?','Tak, jeśli zaznaczysz nową podkonstrukcję. Jest to odrębna modelowa stawka robocizny i materiałów.'],
+      ['Czy wynik obejmuje zakup balustrady?','Nie. Pole długości balustrady uwzględnia tylko koszt montażu; zakup produktu rozlicz osobno.'],
+      ['Czy kompozyt zawsze kosztuje więcej niż drewno?','Nie zawsze. Pokazane stawki to orientacyjne wartości z bazy portalu. Różnica między konkretnymi produktami zależy od ich jakości, systemu i zakresu oferty.'],
+      ['Czy można obliczyć taras na dachu?','Możesz oszacować pozycje z cennika, ale taras na dachu wymaga odrębnej oceny konstrukcji, hydroizolacji i odwodnienia. Kalkulator nie zastępuje takiej oceny.']
+    ],
+    fields: (opts) => `
+      <div class="fields-2">
+        ${select({name:'city',label:'Miasto',options:opts})}
+        ${select({name:'level',label:'Standard cenowy',options:[{v:'ekonom',t:'Ekonomiczny'},{v:'standard',t:'Standardowy',sel:true},{v:'premium',t:'Premium'}]})}
+      </div>
+      ${field({name:'area',label:'Powierzchnia tarasu',value:20,min:1,max:1000,step:.5,suffix:'m²'})}
+      ${select({name:'material',label:'Rodzaj deski',options:[{v:'kompozyt',t:'Deska kompozytowa'},{v:'drewno',t:'Deska drewniana'}]})}
+      ${check({name:'konstrukcja',label:'Nowa podkonstrukcja z legarami',checked:true})}
+      ${field({name:'balustrada',label:'Długość balustrady — tylko montaż',value:0,min:0,max:1000,step:.5,suffix:'mb'})}`,
+    logic: `
+      const area = v.area || 0;
+      if (v.konstrukcja) add('konstrukcja_tarasu', area);
+      add(v.material === 'drewno' ? 'deska_tarasowa_drewno' : 'deska_kompozytowa', area);
+      if (v.balustrada > 0) add('balustrada', v.balustrada);
+      window.__area = area;
+      window.__sub = F(area) + ' m² tarasu · ' + (v.material === 'drewno' ? 'drewno' : 'kompozyt');`,
+  },
+  {
     slug: 'zabudowa-gk',
     h1: 'Kalkulator zabudowy z płyt gipsowo-kartonowych',
     title: `Kalkulator zabudowy GK ${YEAR}: sufity i ścianki działowe`,
@@ -1055,6 +1095,7 @@ const GRUPY = [
       ['dach', 'Pokrycie dachu', 'Sześć rodzajów pokrycia, membrana, obróbki i rynny.'],
       ['kostka-brukowa', 'Kostka brukowa', 'Nawierzchnia z podbudową, obrzeża i odwodnienie.'],
       ['ogrodzenie', 'Ogrodzenie', 'Przęsła na metry bieżące plus podmurówka, brama i furtka.'],
+      ['taras', 'Taras drewniany i kompozytowy', 'Deska, podkonstrukcja z legarami i montaż balustrady.'],
       ['balkon', 'Remont balkonu', 'Skucie, hydroizolacja ze spadkami, płytki mrozoodporne i balustrada.'],
       ['klimatyzacja', 'Klimatyzacja i wentylacja', 'Split, multi-split, rekuperacja i kanały.'],
     ],
