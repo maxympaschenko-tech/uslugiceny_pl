@@ -91,7 +91,7 @@ const KALKULATORY = {
   floor:    [['wylewka', 'kalkulatorze wylewki'], ['remont-mieszkania', 'kalkulatorze remontu mieszkania']],
   tiles:    [['plytki', 'kalkulatorze płytek'], ['lazienka', 'kalkulatorze łazienki']],
   plumbing: [['lazienka', 'kalkulatorze łazienki']],
-  electric: [['remont-mieszkania', 'kalkulatorze remontu mieszkania']],
+  electric: [['instalacja-elektryczna', 'kalkulatorze instalacji elektrycznej'], ['remont-mieszkania', 'kalkulatorze remontu mieszkania']],
   finish:   [['remont-mieszkania', 'kalkulatorze remontu mieszkania']],
   elewacja: [['ocieplenie-elewacji', 'kalkulatorze ocieplenia elewacji']],
   teren:    [['kostka-brukowa', 'kalkulatorze kostki brukowej'], ['ogrodzenie', 'kalkulatorze ogrodzenia']],
@@ -623,6 +623,7 @@ export function categoryPage({ cat, works, units, unitPrice, podlinkuj = (x) => 
   <h1>${ikona(cat.id)} ${cat.name}</h1>
   <p class="lede">${cat.lead}</p>
   ${grafikaKategorii(cat)}
+  ${cat.id === 'electric' ? `<p class="krok-cena">Planujesz instalację? <a href="${R}kalkulator/instalacja-elektryczna/">Oblicz koszt punktów, rozdzielnicy i pozostałych prac</a> w wybranym mieście.</p>` : ''}
   ${cat.id === 'floor' ? `<p class="krok-cena">Planujesz wymianę podłogi? <a href="${R}kalkulator/panele-podlogowe/">Oblicz koszt paneli, deski i listew</a> wraz z przygotowaniem podłoża.</p>` : ''}
   ${(() => {
     const uzyteWKategorii = new Set();
