@@ -5,11 +5,12 @@
   "type": "module",
   "description": "Baza cen robót remontowych w 10 największych miastach Polski",
   "scripts": {
-    "build": "node narzedzia/sprawdz-poradniki.mjs && node build.mjs && node narzedzia/sprawdz-dist.mjs && node narzedzia/sprawdz-linki.mjs",
+    "build": "node narzedzia/sprawdz-poradniki.mjs && node narzedzia/sprawdz-kalkulatory.mjs && node build.mjs && node narzedzia/sprawdz-dist.mjs && node narzedzia/sprawdz-linki.mjs",
     "dev": "npm run build && node narzedzia/serwer.mjs",
     "serve": "node narzedzia/serwer.mjs",
     "check:guides": "node narzedzia/sprawdz-poradniki.mjs",
-    "check:links": "node narzedzia/sprawdz-linki.mjs"
+    "check:links": "node narzedzia/sprawdz-linki.mjs",
+    "check:calculators": "node narzedzia/sprawdz-kalkulatory.mjs"
   },
   "engines": {
     "node": ">=20"
