@@ -82,6 +82,7 @@ export const CALCS = [
     slug: 'instalacja-elektryczna',
     cityExample: {"label":"30 punktów, 1 rozdzielnica i montaż 5 lamp","params":{"punkty":30,"bruzdy":0,"rozdzielnice":1,"lampy":5,"ogrzewanie":0},"lines":[["punkt_elektryczny",30],["rozdzielnica",1],["montaz_lampy",5]],"note":"Bez zakupu lamp, osobno rozliczanych bruzd, projektu i pomiarów."},
     relatedGuides: [
+      ['jak-wycenic-instalacje-elektryczna', 'Jak wycenić instalację elektryczną w mieszkaniu?', 'Porównaj zakres ofert, punkty, rozdzielnicę i koszty dodatkowe.'],
       [
         "instalacja-elektryczna-krok-po-kroku",
         "Wymiana instalacji elektrycznej krok po kroku",
