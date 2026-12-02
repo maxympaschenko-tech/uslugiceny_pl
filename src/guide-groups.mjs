@@ -65,6 +65,7 @@ export const GUIDE_GROUPS = [
     "slugs": [
       "wykonczenie-poddasza-krok-po-kroku",
       "remont-balkonu-krok-po-kroku",
+      "taras-drewniany-czy-kompozytowy",
       "ogrodzenie-krok-po-kroku",
       "kostka-brukowa-krok-po-kroku",
       "ocieplenie-domu-krok-po-kroku",
