@@ -28,6 +28,16 @@ html('index.html', [
   ['class="home-media-guides"', 'ilustrowanej galerii poradników'],
   ['class="home-media-categories"', 'ilustrowanej galerii usług'],
 ]);
+html('porownaj-miasta/index.html', [
+  ['name="area"', 'wyboru metrażu'],
+  ['name="level"', 'wyboru standardu'],
+  ['id="city-swap"', 'zamiany miast'],
+  ['id="city-price-search"', 'wyszukiwarki usług'],
+  ['id="city-price-category"', 'filtra kategorii'],
+  ['id="city-price-unit"', 'filtra jednostek'],
+  ['data-budget-delta', 'różnicy kwotowej budżetu'],
+  ['data-copy', 'kopiowania linku'],
+]);
 html('cennik/index.html', [
   ['id="szukaj-w-cenniku"', 'wyszukiwarki cennika'],
   ['id="cennik-category"', 'filtra kategorii'],
