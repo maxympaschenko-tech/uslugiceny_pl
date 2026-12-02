@@ -1038,6 +1038,7 @@ const KOSZT_PORADNIKA = {
 // Poradniki bez odpowiednika wsrod gotowych wyliczen kierujemy do kalkulatora:
 // tam zakres jest zmienny i pojedyncza kwota niewiele by powiedziala.
 const KALKULATOR_PORADNIKA = {
+  'taras-drewniany-czy-kompozytowy': ['taras', 'tarasu'],
   'jak-wycenic-instalacje-elektryczna': ['instalacja-elektryczna', 'instalacji elektrycznej'],
   'wymiana-starej-podlogi-krok-po-kroku': ['panele-podlogowe', 'wymiany podłogi'],
   'wymiana-dachu-krok-po-kroku': ['dach', 'pokrycia dachu'],
