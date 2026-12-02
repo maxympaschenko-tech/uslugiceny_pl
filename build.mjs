@@ -1372,6 +1372,7 @@ const releaseInfo = {
   total_services: works.length,
   city_count: cities.length,
   guide_count: PORADNIKI.length,
+  calculator_count: LICZBA_KALKULATOROW,
   category_count: categories.length,
   guide_photos: PORADNIKI.filter((p) => guideImage(p.slug).endsWith('.webp')).length,
 };
