@@ -87,7 +87,16 @@ html('kalkulator/demontaz-i-wywoz-gruzu/index.html', [
   ['/demontaz-i-wywoz/wywoz-gruzu-z-kontenerem/', 'cennika wywozu'],
 ]);
 html('uslugi/demontaz-i-wywoz/index.html', [['/kalkulator/demontaz-i-wywoz-gruzu/', 'kalkulatora demontażu']]);
+html('kalkulator/zabudowa-gk/index.html', [
+  ...["sufit","sciana","scianka","gladz","grunt","farba"].map(name => ['name="' + name + '"', 'pola ' + name]),
+  ['class="calc-city-example"', 'przykładów miejskich'],
+  ['/sciany-i-sufity/sufit-podwieszany-z-gk/', 'cennika sufitu GK'],
+  ['/poradnik/sufit-podwieszany-z-plyt-gk-krok-po-kroku/', 'powiązanego poradnika'],
+]);
+html('poradnik/sufit-podwieszany-z-plyt-gk-krok-po-kroku/index.html', [['/kalkulator/zabudowa-gk/', 'kalkulatora GK']]);
+html('uslugi/sciany-i-sufity/index.html', [['/kalkulator/zabudowa-gk/', 'kalkulatora GK']]);
 html('kalkulatory/index.html', [
+  ['/kalkulator/zabudowa-gk/', 'odnośnika do kalkulatora GK'],
   ['/kalkulator/demontaz-i-wywoz-gruzu/', 'odnośnika do kalkulatora demontażu'],
   ['/kalkulator/panele-podlogowe/', 'odnośnika do kalkulatora podłóg'],
   ['/kalkulator/instalacja-elektryczna/', 'odnośnika do kalkulatora instalacji elektrycznej'],
