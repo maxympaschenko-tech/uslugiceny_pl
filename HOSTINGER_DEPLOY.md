@@ -77,3 +77,7 @@ Przed wygenerowaniem witryny `npm run build` weryfikuje treść poradników,
 a po wygenerowaniu sprawdza brakujące strony, pliki mediów, sitemap oraz
 grafiki udziału kosztów na stronach usług. Błędny wynik przerywa build,
 dzięki czemu brakujący plik nie staje się nową wersją produkcyjną.
+
+### Diagnostyka wersji po zmianach
+
+W `stan-wdrozenia.json` pole `calculator_count` podaje łączną liczbę kalkulatorów. Porównaj też `guide_count` i `generated_at_utc` z aktualnym wydaniem. Jeśli odczyt może pochodzić z cache, użyj adresu `https://uslugiceny.pl/stan-wdrozenia.json?v=NOWY` (zmieniaj parametr) i sprawdź log ostatniego wdrożenia w hPanel. `npm run build` dodatkowo sprawdza istnienie wszystkich stron kalkulatorów, składnię klasycznych skryptów JS i JSON-LD w kontrolowanych stronach oraz zgodność liczników wydania. To nie zastępuje testów interakcji w przeglądarce.
