@@ -48,9 +48,10 @@ export const GUIDE_GROUPS = [
   {
     "slug": "instalacje",
     "name": "Instalacje w domu",
-    "description": "Elektryka, ogrzewanie i klimatyzacja",
+    "description": "Elektryka, hydraulika, ogrzewanie i klimatyzacja",
     "slugs": [
       "instalacja-elektryczna-krok-po-kroku",
+      "instalacja-wodno-kanalizacyjna-krok-po-kroku",
       "modernizacja-ogrzewania-krok-po-kroku",
       "montaz-klimatyzacji-krok-po-kroku"
     ]
