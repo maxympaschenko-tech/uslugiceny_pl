@@ -81,7 +81,14 @@ html('uslugi/index.html', [
   ['id="service-filter"', 'wyszukiwarki usług'],
   ['id="service-filter-status"', 'licznika wyników usług'],
 ]);
+html('kalkulator/demontaz-i-wywoz-gruzu/index.html', [
+  ...["tynki","plytki","scianki","podloga","tapety","gruz"].map(name => ['name="' + name + '"', 'pola ' + name]),
+  ['class="calc-city-example"', 'przykładów miejskich'],
+  ['/demontaz-i-wywoz/wywoz-gruzu-z-kontenerem/', 'cennika wywozu'],
+]);
+html('uslugi/demontaz-i-wywoz/index.html', [['/kalkulator/demontaz-i-wywoz-gruzu/', 'kalkulatora demontażu']]);
 html('kalkulatory/index.html', [
+  ['/kalkulator/demontaz-i-wywoz-gruzu/', 'odnośnika do kalkulatora demontażu'],
   ['/kalkulator/panele-podlogowe/', 'odnośnika do kalkulatora podłóg'],
   ['/kalkulator/instalacja-elektryczna/', 'odnośnika do kalkulatora instalacji elektrycznej'],
   ['/kalkulator/instalacja-wod-kan/', 'odnośnika do kalkulatora hydrauliki'],
