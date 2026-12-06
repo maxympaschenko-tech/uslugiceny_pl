@@ -75,7 +75,7 @@ const NARZEDZIA_PORADNIKA = {
   "wylewka-cementowa-krok-po-kroku": [["kalkulator/wylewka/","Kalkulator wylewki"],["kalkulator/materialy/","Kalkulator materiałów"]],
   "ukladanie-plytek-podlogowych-krok-po-kroku": [["kalkulator/plytki/","Kalkulator płytek"],["kalkulator/lazienka/","Kalkulator łazienki"]],
   "montaz-drzwi-wewnetrznych-krok-po-kroku": [["kalkulator/montaz-drzwi/", "Kalkulator montażu drzwi"], ["uslugi/stolarka-i-wykonczenia/","Cennik montażu stolarki"],["kalkulator/wykonczenie-pod-klucz/","Kalkulator wykończenia mieszkania"]],
-  "cyklinowanie-parkietu-i-lakierowanie-krok-po-kroku": [["uslugi/podlogi/","Cennik robót podłogowych"],["kalkulator/pokoj/","Kalkulator remontu pokoju"]],
+  "cyklinowanie-parkietu-i-lakierowanie-krok-po-kroku": [["kalkulator/cyklinowanie-parkietu/", "Kalkulator cyklinowania parkietu"], ["uslugi/podlogi/","Cennik robót podłogowych"],["kalkulator/pokoj/","Kalkulator remontu pokoju"]],
   "hydroizolacja-lazienki-pod-plytki-krok-po-kroku": [["kalkulator/lazienka/","Kalkulator remontu łazienki"],["kalkulator/plytki/","Kalkulator płytek"]],
   "gladz-gipsowa-sciany-krok-po-kroku": [["kalkulator/gladzie-i-tynki/","Kalkulator gładzi i tynków"],["kalkulator/malowanie/","Kalkulator malowania"]],
   "remont-pokoju-krok-po-kroku": [
