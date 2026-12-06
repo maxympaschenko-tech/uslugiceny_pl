@@ -12,6 +12,53 @@ const YEAR = Number(SITE.updated.slice(0, 4)) || new Date().getFullYear();
 
 export const CALCS = [
   {
+    slug: 'cyklinowanie-parkietu',
+    manualBudget: true,
+    manualBudgetLabels: {
+      title: 'Budżet renowacji parkietu',
+      base: 'Renowacja i listwy według modelu',
+      extra: 'Dodatkowe prace z własnej oferty',
+      note: 'Naprawy i inne dodatkowe pozycje wyceń osobno.',
+      filled: 'Łączny budżet obejmuje wpisaną kwotę dodatkową. Nie naliczaj ponownie prac ujętych powyżej.',
+      empty: 'Nie doliczono prac dodatkowych. Sprawdź stan parkietu i zakres oferty.'
+    },
+    h1: 'Kalkulator cyklinowania i lakierowania parkietu',
+    title: `Kalkulator cyklinowania parkietu ${YEAR}: koszt renowacji`,
+    desc: 'Oblicz koszt cyklinowania i lakierowania parkietu, nowych listew oraz dodatkowych napraw. Porównaj robociznę i materiały w 10 miastach.',
+    lede: 'Podaj powierzchnię drewnianej podłogi, długość nowych listew i miasto. Dodaj osobno koszt napraw z oferty wykonawcy, aby zaplanować budżet renowacji.',
+    cityExample: {"label":"Cyklinowanie i lakierowanie 25 m² parkietu oraz montaż 18 mb listew","params":{"area":25,"trim":18,"level":"standard","equipment":0},"lines":[["cyklinowanie",25],["listwy",18]],"note":"Bez napraw uszkodzonych klepek, demontażu starych listew i innych prac dodatkowych."},
+    relatedPrices: [['podlogi/cyklinowanie-i-lakierowanie-parkietu/', 'Cyklinowanie i lakierowanie parkietu'], ['podlogi/montaz-listew-przypodlogowych/', 'Montaż listew przypodłogowych']],
+    relatedGuides: [
+      ['cyklinowanie-parkietu-i-lakierowanie-krok-po-kroku', 'Cyklinowanie i lakierowanie parkietu krok po kroku', 'Oceń stan drewna i uzgodnij zakres renowacji.'],
+      ['montaz-listew-przypodlogowych-krok-po-kroku', 'Montaż listew przypodłogowych', 'Zaplanuj wykończenie krawędzi po renowacji.']
+    ],
+    kontekst: [
+      ['Jak policzyć koszt renowacji','Bazowa stawka portalu z sierpnia 2026 r. wynosi 66 zł/m², w tym 52 zł robocizny i 14 zł materiałów. Dla 25 m² daje to 1650 zł. Jeżeli montujesz 18 mb nowych listew po 41 zł/mb, bazowy koszt wynosi 2388 zł. Wybierz miasto i standard, aby przeliczyć model.'],
+      ['Czy parkiet nadaje się do cyklinowania?','Fachowiec powinien ocenić grubość warstwy użytkowej, wcześniejsze renowacje, stabilność klepek i stan podłoża. Nie każdą podłogę można bezpiecznie szlifować. Kalkulator nie rozstrzyga, czy renowacja jest możliwa.'],
+      ['Co obejmuje stawka','Model zawiera cyklinowanie i lakierowanie w jednej pozycji. Uzgodnij z wykonawcą przygotowanie powierzchni, liczbę warstw i rodzaj powłoki. Olejowanie, wymiana klepek, naprawy, usunięcie starych listew oraz wywóz odpadów nie są osobnymi stawkami tego modelu. Dodaj tylko ich uzgodnioną cenę, jeśli nie są już w ofercie.'],
+      ['Jak porównać oferty','Porównaj ten sam metraż, zakres i sposób uwzględnienia podatku. Sprawdź zabezpieczenie pomieszczeń, dostęp do podłogi, czas schnięcia według instrukcji produktu oraz warunki odbioru. Modelowe stawki nie zastępują oględzin i konkretnej oferty.']
+    ],
+    faq: [
+      ['Ile kosztuje cyklinowanie 25 m²?','Przy bazowej stawce modelowej 66 zł/m² koszt wynosi 1650 zł bez listew i dodatkowych napraw. Miasto i standard zmieniają wynik.'],
+      ['Czy lakier jest wliczony?','W modelu pozycja łączy cyklinowanie i lakierowanie oraz zawiera orientacyjny koszt materiałów. Rodzaj produktu i zakres potwierdź w ofercie.'],
+      ['Czy można wycenić samo olejowanie?','Nie. Baza zawiera pozycję cyklinowania i lakierowania. Dla innej technologii potrzebna jest odrębna oferta.'],
+      ['Czy muszę wymienić listwy?','Nie. Wpisz zero, jeśli pozostają dotychczasowe listwy. W razie wymiany podaj ich rzeczywistą długość.']
+    ],
+    fields: (opts) => `
+      <div class="fields-2">
+        ${select({name:'city',label:'Miasto',options:opts})}
+        ${select({name:'level',label:'Standard cenowy',options:[{v:'ekonom',t:'Ekonomiczny'},{v:'standard',t:'Standardowy',sel:true},{v:'premium',t:'Premium'}]})}
+      </div>
+      ${field({name:'area',label:'Powierzchnia parkietu',value:25,min:1,max:1000,step:.5,suffix:'m²'})}
+      ${field({name:'trim',label:'Nowe listwy przypodłogowe',value:18,min:0,max:1000,step:.5,suffix:'mb'})}
+      ${field({name:'equipment',label:'Dodatkowe naprawy — własna wycena',value:0,min:0,max:10000000,step:.01,suffix:'zł',hint:'Tylko prace niewliczone w kosztorys podstawowy.'})}`,
+    logic: `
+      add('cyklinowanie', v.area || 0);
+      add('listwy', v.trim || 0);
+      window.__area = 0;
+      window.__sub = F(v.area || 0) + ' m² parkietu · ' + F(v.trim || 0) + ' mb listew';`,
+  },
+  {
     slug: 'montaz-drzwi',
     manualBudget: true,
     manualBudgetLabels: {
@@ -1214,6 +1261,7 @@ const GRUPY = [
       ['gladzie-i-tynki', 'Gładzie i tynki', 'Tynk, gładź, grunt i malowanie rozdzielone na etapy.'],
       ['plytki', 'Układanie płytek', 'Podłoga i ściany osobno, format wielkoformatowy, hydroizolacja.'],
       ['demontaz-i-wywoz-gruzu', 'Demontaż i wywóz gruzu', 'Skucie płytek, tynków, rozbiórka ścianek, podłogi, tapety i wywóz odpadów.'],
+      ['cyklinowanie-parkietu', 'Cyklinowanie parkietu', 'Renowacja, lakierowanie, nowe listwy i dodatkowe naprawy.'],
       ['panele-podlogowe', 'Panele i deska podłogowa', 'Powierzchnia, listwy, demontaż i wyrównanie podłoża, z wyborem rodzaju okładziny.'],
       ['instalacja-elektryczna', 'Instalacja elektryczna', 'Punkty, bruzdy, rozdzielnica, lampy i ogrzewanie podłogowe.'],
       ['instalacja-wod-kan', 'Hydraulika i instalacja wod-kan', 'Punkty wodno-kanalizacyjne, biały montaż i podłączenie urządzeń.'],
