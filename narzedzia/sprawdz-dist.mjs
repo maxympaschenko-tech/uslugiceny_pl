@@ -118,7 +118,19 @@ html('kalkulator/fotowoltaika/index.html', [
   ['/instalacje-i-klimatyzacja/instalacja-fotowoltaiczna/', 'cennika PV'],
 ]);
 html('poradnik/modernizacja-ogrzewania-krok-po-kroku/index.html', [['/kalkulator/fotowoltaika/', 'kalkulatora PV']]);
+html('kalkulator/montaz-drzwi/index.html', [
+  ...['wewn','zewn','equipment'].map(name => ['name="' + name + '"', 'pola ' + name]),
+  ['data-combined-total', 'budżetu zakupu i montażu'],
+  ['class="calc-city-example"', 'przykładów miejskich'],
+  ['/okna-i-drzwi/montaz-drzwi-zewnetrznych/', 'cennika drzwi zewnętrznych'],
+  ['/poradnik/montaz-drzwi-wewnetrznych-krok-po-kroku/', 'powiązanego poradnika'],
+]);
+html('poradnik/montaz-drzwi-wewnetrznych-krok-po-kroku/index.html', [['/kalkulator/montaz-drzwi/', 'kalkulatora drzwi']]);
+html('uslugi/stolarka-i-wykonczenia/index.html', [['/kalkulator/montaz-drzwi/', 'kalkulatora drzwi']]);
+html('uslugi/okna-i-drzwi/index.html', [['/kalkulator/montaz-drzwi/', 'kalkulatora drzwi']]);
+html('okna-i-drzwi/montaz-drzwi-zewnetrznych/warszawa/index.html', [['/kalkulator/montaz-drzwi/?city=warszawa&amp;wewn=0', 'kalkulatora drzwi zewnętrznych']]);
 html('kalkulatory/index.html', [
+  ['/kalkulator/montaz-drzwi/', 'odnośnika do kalkulatora drzwi'],
   ['/kalkulator/fotowoltaika/', 'odnośnika do kalkulatora PV'],
   ['/kalkulator/modernizacja-ogrzewania/', 'odnośnika do kalkulatora ogrzewania'],
   ['/kalkulator/taras/', 'odnośnika do kalkulatora tarasu'],
