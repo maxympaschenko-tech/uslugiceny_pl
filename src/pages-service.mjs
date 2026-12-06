@@ -92,7 +92,7 @@ const KALKULATORY = {
   tiles:    [['plytki', 'kalkulatorze płytek'], ['lazienka', 'kalkulatorze łazienki']],
   plumbing: [['instalacja-wod-kan', 'kalkulatorze hydrauliki'], ['lazienka', 'kalkulatorze łazienki']],
   electric: [['instalacja-elektryczna', 'kalkulatorze instalacji elektrycznej'], ['remont-mieszkania', 'kalkulatorze remontu mieszkania']],
-  finish:   [['remont-mieszkania', 'kalkulatorze remontu mieszkania']],
+  finish:   [['montaz-drzwi', 'kalkulatorze montażu drzwi'], ['remont-mieszkania', 'kalkulatorze remontu mieszkania']],
   elewacja: [['ocieplenie-elewacji', 'kalkulatorze ocieplenia elewacji']],
   teren:    [['kostka-brukowa', 'kalkulatorze kostki brukowej'], ['ogrodzenie', 'kalkulatorze ogrodzenia']],
   dach:     [['dach', 'kalkulatorze dachu']],
@@ -119,6 +119,7 @@ const doKalkulatora = (catId, work = null, city = null) => {
   let l = exact ? [KALKULATOR_PODLOGI, ...(KALKULATORY[catId] || [])] : (KALKULATORY[catId] || []);
   if (work && Object.hasOwn(OGRZEWANIE_WYBOR, work.id)) l = [['modernizacja-ogrzewania', 'kalkulatorze modernizacji ogrzewania'], ...l.filter(([s]) => s !== 'modernizacja-ogrzewania')];
   if (work?.id === 'fotowoltaika') l = [['fotowoltaika', 'kalkulatorze fotowoltaiki'], ...l.filter(([s]) => s !== 'fotowoltaika')];
+  if (work && ['montaz_drzwi','drzwi_zewnetrzne'].includes(work.id)) l = [['montaz-drzwi', 'kalkulatorze montażu drzwi'], ...l.filter(([s]) => s !== 'montaz-drzwi')];
   if (!l.length) return '';
   return `<p class="krok-cena" style="margin-top:1.2rem">Policz swój zakres w ${l
     .map(([slug, nazwa]) => {
@@ -131,6 +132,8 @@ const doKalkulatora = (catId, work = null, city = null) => {
         for (const [key, value] of Object.entries(TARAS_WYBOR[work.id])) params.set(key, value);
       }
       if (slug === 'modernizacja-ogrzewania' && work && Object.hasOwn(OGRZEWANIE_WYBOR, work.id)) params.set('source', OGRZEWANIE_WYBOR[work.id]);
+      if (slug === 'montaz-drzwi' && work?.id === 'montaz_drzwi') params.set('zewn','0');
+      if (slug === 'montaz-drzwi' && work?.id === 'drzwi_zewnetrzne') params.set('wewn','0');
       const query = params.toString().replace(/&/g, '&amp;');
       return `<a href="${R}kalkulator/${slug}/${query ? '?' + query : ''}">${nazwa}</a>`;
     })
@@ -656,6 +659,7 @@ export function categoryPage({ cat, works, units, unitPrice, podlinkuj = (x) => 
   <h1>${ikona(cat.id)} ${cat.name}</h1>
   <p class="lede">${cat.lead}</p>
   ${grafikaKategorii(cat)}
+  ${['finish','okna'].includes(cat.id) ? `<p class="krok-cena">Wymieniasz drzwi? <a href="${R}kalkulator/montaz-drzwi/">Oblicz koszt montażu drzwi</a> i dodaj cenę zakupu.</p>` : ''}
   ${cat.id === 'instalacje' ? `<p class="krok-cena">Planujesz wymianę ogrzewania? <a href="${R}kalkulator/modernizacja-ogrzewania/">Oblicz koszt modernizacji ogrzewania</a> i dodaj własną cenę urządzeń.</p>` : ''}
   ${cat.id === 'balkon' ? `<p class="krok-cena">Porównaj drewno i kompozyt: <a href="${R}kalkulator/taras/">oblicz koszt tarasu</a> wraz z legarami.</p>` : ''}
   ${cat.id === 'walls' ? `<p class="krok-cena">Planujesz sufit podwieszany lub ściankę działową? <a href="${R}kalkulator/zabudowa-gk/">Oblicz koszt zabudowy GK</a> z wykończeniem.</p>` : ''}
