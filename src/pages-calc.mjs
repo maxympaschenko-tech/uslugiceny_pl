@@ -12,6 +12,49 @@ const YEAR = Number(SITE.updated.slice(0, 4)) || new Date().getFullYear();
 
 export const CALCS = [
   {
+    slug: 'montaz-drzwi',
+    manualBudget: true,
+    manualBudgetLabels: {
+      title: 'Budżet montażu i zakupu drzwi',
+      base: 'Robocizna montażowa według modelu',
+      extra: 'Zakup drzwi i pozostałe koszty z oferty',
+      note: 'Ceny produktów i dodatkowych prac wpisujesz samodzielnie.',
+      filled: 'Łączny budżet obejmuje wpisaną kwotę. Nie doliczaj dwukrotnie montażu.',
+      empty: 'Nie wpisano kosztu zakupu drzwi ani prac dodatkowych.'
+    },
+    h1: 'Kalkulator kosztów montażu drzwi',
+    title: `Kalkulator montażu drzwi ${YEAR}: wewnętrzne i zewnętrzne`,
+    desc: 'Oblicz koszt montażu drzwi wewnętrznych i zewnętrznych w 10 miastach. Dodaj cenę skrzydeł, ościeżnic oraz dodatkowych prac z własnej oferty.',
+    lede: 'Wpisz liczbę drzwi obu rodzajów i wybierz miasto. Porównaj koszt robocizny, a następnie dodaj własną wycenę zakupu i pozostałych prac.',
+    cityExample: {"label":"Montaż 4 drzwi wewnętrznych i 1 drzwi zewnętrznych","params":{"wewn":4,"zewn":1,"equipment":0},"lines":[["montaz_drzwi",4],["drzwi_zewnetrzne",1]],"note":"Tylko robocizna montażowa, bez zakupu drzwi, ościeżnic i dodatkowych prac."},
+    relatedPrices: [['stolarka-i-wykonczenia/montaz-drzwi-wewnetrznych/', 'Montaż drzwi wewnętrznych'], ['okna-i-drzwi/montaz-drzwi-zewnetrznych/', 'Montaż drzwi zewnętrznych']],
+    relatedGuides: [['montaz-drzwi-wewnetrznych-krok-po-kroku', 'Montaż drzwi wewnętrznych krok po kroku', 'Sprawdź przygotowanie otworu i zakres odbioru.']],
+    kontekst: [
+      ['Ile kosztuje montaż drzwi?','Stawki bazowe portalu z sierpnia 2026 r. to 280 zł za montaż drzwi wewnętrznych i 420 zł za zewnętrzne. Cztery drzwi wewnętrzne i jedne zewnętrzne dają 1540 zł robocizny przed korektą miejską. Są to wartości modelowe, nie oferty wykonawców.'],
+      ['Co doliczyć do zakupu','Spisz cenę skrzydeł, ościeżnic, okuć, klamek, progów i materiałów montażowych. Ustal, które elementy są w komplecie. Wpisz kwotę z własnej oferty tylko za pozycje niewliczone w modelową robociznę.'],
+      ['Wymiana starych drzwi','Demontaż, wywóz, przeróbki otworu, naprawy ościeży i malowanie nie są osobnymi stawkami w tym kalkulatorze. Poproś wykonawcę o wycenę tych pozycji. Przy drzwiach zewnętrznych ustal wymagania dotyczące szczelności, bezpieczeństwa i gwarancji z fachowcem.'],
+      ['Jak porównywać oferty','Porównaj taki sam zakres i sposób uwzględnienia podatku. Sprawdź, czy cena obejmuje montaż ościeżnicy, regulację i odbiór. Jeśli cena kompletu już zawiera montaż, nie dodawaj pełnej kwoty do modelowego kosztu robocizny.']
+    ],
+    faq: [
+      ['Czy cena obejmuje skrzydło i ościeżnicę?','Nie. Stawki dotyczą robocizny. Zakup produktów i materiały montażowe dodaj z własnej oferty.'],
+      ['Czy demontaż starych drzwi jest wliczony?','Nie jako osobna pozycja modelu. Sprawdź, czy wykonawca uwzględnił demontaż, wywóz oraz naprawę otworu.'],
+      ['Czy drzwi zewnętrzne kosztują więcej w montażu?','W bazie portalu stawka za ich montaż jest wyższa. Rzeczywista cena zależy od konstrukcji, ciężaru, otworu i zakresu prac.'],
+      ['Czy mogę policzyć wyłącznie drzwi wewnętrzne?','Tak. Wpisz zero w polu drzwi zewnętrznych i ustaw liczbę drzwi wewnętrznych.']
+    ],
+    fields: (opts) => `
+      ${select({name:'city',label:'Miasto',options:opts})}
+      <div class="fields-2">
+        ${field({name:'wewn',label:'Drzwi wewnętrzne',value:4,min:0,max:500,step:1,suffix:'szt.'})}
+        ${field({name:'zewn',label:'Drzwi zewnętrzne',value:1,min:0,max:500,step:1,suffix:'szt.'})}
+      </div>
+      ${field({name:'equipment',label:'Zakup i dodatkowe prace — własna wycena',value:0,min:0,max:10000000,step:.01,suffix:'zł',hint:'Wpisz tylko koszty nieuwzględnione w modelowym montażu.'})}`,
+    logic: `
+      add('montaz_drzwi', v.wewn || 0);
+      add('drzwi_zewnetrzne', v.zewn || 0);
+      window.__area = 0;
+      window.__sub = F((v.wewn || 0) + (v.zewn || 0)) + ' szt. drzwi · robocizna montażowa';`,
+  },
+  {
     slug: 'fotowoltaika',
     manualBudget: true,
     manualBudgetLabels: {
@@ -1175,6 +1218,7 @@ const GRUPY = [
       ['instalacja-elektryczna', 'Instalacja elektryczna', 'Punkty, bruzdy, rozdzielnica, lampy i ogrzewanie podłogowe.'],
       ['instalacja-wod-kan', 'Hydraulika i instalacja wod-kan', 'Punkty wodno-kanalizacyjne, biały montaż i podłączenie urządzeń.'],
       ['wylewka', 'Wylewka podłogowa', 'Powierzchnia i grubość dają objętość zaprawy i liczbę worków.'],
+      ['montaz-drzwi', 'Montaż drzwi', 'Drzwi wewnętrzne, zewnętrzne i własna cena zakupu.'],
       ['wymiana-okien', 'Wymiana okien', 'Montaż liczony za metr obwodu ramy, z ciepłym montażem.'],
     ],
   },
