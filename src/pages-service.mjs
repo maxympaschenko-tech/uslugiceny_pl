@@ -120,6 +120,7 @@ const doKalkulatora = (catId, work = null, city = null) => {
   if (work && Object.hasOwn(OGRZEWANIE_WYBOR, work.id)) l = [['modernizacja-ogrzewania', 'kalkulatorze modernizacji ogrzewania'], ...l.filter(([s]) => s !== 'modernizacja-ogrzewania')];
   if (work?.id === 'fotowoltaika') l = [['fotowoltaika', 'kalkulatorze fotowoltaiki'], ...l.filter(([s]) => s !== 'fotowoltaika')];
   if (work && ['montaz_drzwi','drzwi_zewnetrzne'].includes(work.id)) l = [['montaz-drzwi', 'kalkulatorze montażu drzwi'], ...l.filter(([s]) => s !== 'montaz-drzwi')];
+  if (work?.id === 'cyklinowanie') l = [['cyklinowanie-parkietu', 'kalkulatorze cyklinowania parkietu'], ...l.filter(([s]) => s !== 'cyklinowanie-parkietu')];
   if (!l.length) return '';
   return `<p class="krok-cena" style="margin-top:1.2rem">Policz swój zakres w ${l
     .map(([slug, nazwa]) => {
@@ -659,6 +660,7 @@ export function categoryPage({ cat, works, units, unitPrice, podlinkuj = (x) => 
   <h1>${ikona(cat.id)} ${cat.name}</h1>
   <p class="lede">${cat.lead}</p>
   ${grafikaKategorii(cat)}
+  ${cat.id === 'floor' ? `<p class="krok-cena">Odnawiasz drewnianą podłogę? <a href="${R}kalkulator/cyklinowanie-parkietu/">Oblicz koszt cyklinowania i lakierowania parkietu</a>.</p>` : ''}
   ${['finish','okna'].includes(cat.id) ? `<p class="krok-cena">Wymieniasz drzwi? <a href="${R}kalkulator/montaz-drzwi/">Oblicz koszt montażu drzwi</a> i dodaj cenę zakupu.</p>` : ''}
   ${cat.id === 'instalacje' ? `<p class="krok-cena">Planujesz wymianę ogrzewania? <a href="${R}kalkulator/modernizacja-ogrzewania/">Oblicz koszt modernizacji ogrzewania</a> i dodaj własną cenę urządzeń.</p>` : ''}
   ${cat.id === 'balkon' ? `<p class="krok-cena">Porównaj drewno i kompozyt: <a href="${R}kalkulator/taras/">oblicz koszt tarasu</a> wraz z legarami.</p>` : ''}
