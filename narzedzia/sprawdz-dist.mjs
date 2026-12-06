@@ -129,7 +129,18 @@ html('poradnik/montaz-drzwi-wewnetrznych-krok-po-kroku/index.html', [['/kalkulat
 html('uslugi/stolarka-i-wykonczenia/index.html', [['/kalkulator/montaz-drzwi/', 'kalkulatora drzwi']]);
 html('uslugi/okna-i-drzwi/index.html', [['/kalkulator/montaz-drzwi/', 'kalkulatora drzwi']]);
 html('okna-i-drzwi/montaz-drzwi-zewnetrznych/warszawa/index.html', [['/kalkulator/montaz-drzwi/?city=warszawa&amp;wewn=0', 'kalkulatora drzwi zewnętrznych']]);
+html('kalkulator/cyklinowanie-parkietu/index.html', [
+  ...['area','trim','level','equipment'].map(name => ['name="' + name + '"', 'pola ' + name]),
+  ['data-combined-total', 'budżetu renowacji'],
+  ['class="calc-city-example"', 'przykładów miejskich'],
+  ['/podlogi/cyklinowanie-i-lakierowanie-parkietu/', 'cennika cyklinowania'],
+  ['/poradnik/cyklinowanie-parkietu-i-lakierowanie-krok-po-kroku/', 'powiązanego poradnika'],
+]);
+html('poradnik/cyklinowanie-parkietu-i-lakierowanie-krok-po-kroku/index.html', [['/kalkulator/cyklinowanie-parkietu/', 'kalkulatora cyklinowania']]);
+html('uslugi/podlogi/index.html', [['/kalkulator/cyklinowanie-parkietu/', 'kalkulatora cyklinowania']]);
+html('podlogi/cyklinowanie-i-lakierowanie-parkietu/warszawa/index.html', [['/kalkulator/cyklinowanie-parkietu/?city=warszawa', 'regionalnego kalkulatora cyklinowania']]);
 html('kalkulatory/index.html', [
+  ['/kalkulator/cyklinowanie-parkietu/', 'odnośnika do kalkulatora cyklinowania'],
   ['/kalkulator/montaz-drzwi/', 'odnośnika do kalkulatora drzwi'],
   ['/kalkulator/fotowoltaika/', 'odnośnika do kalkulatora PV'],
   ['/kalkulator/modernizacja-ogrzewania/', 'odnośnika do kalkulatora ogrzewania'],
