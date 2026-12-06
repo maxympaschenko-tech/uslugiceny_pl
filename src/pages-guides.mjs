@@ -74,7 +74,7 @@ const NARZEDZIA_PORADNIKA = {
   "sufit-podwieszany-z-plyt-gk-krok-po-kroku": [["kalkulator/zabudowa-gk/", "Kalkulator zabudowy GK"], ["uslugi/sciany-i-sufity/","Cennik sufitów i zabudów g-k"],["kalkulator/wykonczenie-pod-klucz/","Kalkulator wykończenia mieszkania"]],
   "wylewka-cementowa-krok-po-kroku": [["kalkulator/wylewka/","Kalkulator wylewki"],["kalkulator/materialy/","Kalkulator materiałów"]],
   "ukladanie-plytek-podlogowych-krok-po-kroku": [["kalkulator/plytki/","Kalkulator płytek"],["kalkulator/lazienka/","Kalkulator łazienki"]],
-  "montaz-drzwi-wewnetrznych-krok-po-kroku": [["uslugi/stolarka-i-wykonczenia/","Cennik montażu stolarki"],["kalkulator/wykonczenie-pod-klucz/","Kalkulator wykończenia mieszkania"]],
+  "montaz-drzwi-wewnetrznych-krok-po-kroku": [["kalkulator/montaz-drzwi/", "Kalkulator montażu drzwi"], ["uslugi/stolarka-i-wykonczenia/","Cennik montażu stolarki"],["kalkulator/wykonczenie-pod-klucz/","Kalkulator wykończenia mieszkania"]],
   "cyklinowanie-parkietu-i-lakierowanie-krok-po-kroku": [["uslugi/podlogi/","Cennik robót podłogowych"],["kalkulator/pokoj/","Kalkulator remontu pokoju"]],
   "hydroizolacja-lazienki-pod-plytki-krok-po-kroku": [["kalkulator/lazienka/","Kalkulator remontu łazienki"],["kalkulator/plytki/","Kalkulator płytek"]],
   "gladz-gipsowa-sciany-krok-po-kroku": [["kalkulator/gladzie-i-tynki/","Kalkulator gładzi i tynków"],["kalkulator/malowanie/","Kalkulator malowania"]],
