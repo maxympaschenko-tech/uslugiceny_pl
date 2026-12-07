@@ -330,6 +330,42 @@ function estimate(W, lines, coef, levelK){
   return { lines: out, labour, material, total: labour + material };
 }
 
+function levelComparison(W, lines, coef, extra = 0){
+  const own = Math.max(0,Number(extra)||0);
+  return W.levels.map(level => {
+    const est = estimate(W,lines,coef,level.k);
+    return {id:level.id,name:level.name,labour:est.labour,material:est.material,extra:own,total:est.total+own};
+  });
+}
+function drawLevelComparison(root, W, lines, coef, selected, extra, cityName){
+  const variants = levelComparison(W,lines,coef,extra);
+  const standard = variants.find(v=>v.id==='standard')?.total || 0;
+  const max = Math.max(1,...variants.map(v=>v.total));
+  const money = n => F(R(n)) + ' zł';
+  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  root.querySelector('[data-level-cards]').innerHTML = variants.map(v=>{
+    const active = v.id===selected;
+    const delta = R(v.total-standard);
+    return '<article class="level-comparison-card'+(active?' is-selected':'')+'"><h3>'+esc(v.name)+'</h3><p class="level-comparison-total">'+money(v.total)+'</p><div class="level-comparison-bar" aria-hidden="true"><span style="width:'+v.total/max*100+'%"></span></div><dl><div><dt>Robocizna</dt><dd>'+money(v.labour)+'</dd></div><div><dt>Materiały</dt><dd>'+money(v.material)+'</dd></div>'+(v.extra>0?'<div><dt>Koszty własne</dt><dd>'+money(v.extra)+'</dd></div>':'')+'</dl><p class="level-comparison-delta">'+(delta===0?'Punkt odniesienia':(delta>0?'+':'−')+money(Math.abs(delta))+' wobec standardu')+'</p><button type="button" data-choose-level="'+esc(v.id)+'" aria-pressed="'+active+'">'+(active?'Wybrany standard':'Wybierz '+esc(v.name.toLocaleLowerCase('pl-PL')))+'</button></article>';
+  }).join('');
+  root.querySelector('[data-level-status]').textContent = cityName+' · aktywny wariant: '+(variants.find(v=>v.id===selected)?.name || '');
+  root.hidden = false;
+}
+function bindLevelComparison(root, form){
+  root.addEventListener('click', event=>{
+    const button = event.target.closest('[data-choose-level]');
+    if (!button || !root.contains(button)) return;
+    const field = form.querySelector('select[name="level"]');
+    const value = button.dataset.chooseLevel;
+    if (!field || !Array.from(field.options).some(o=>o.value===value&&!o.disabled)) return;
+    if(field.value!==value){
+      field.value = value;
+      field.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    root.querySelector('[data-choose-level="'+value+'"]')?.focus();
+  });
+}
+
 const estimateSnapshots = new WeakMap();
 function estimateCsv(W, est, meta = {}, extra = 0, extraLabel = 'Dodatkowe koszty'){
   const number = n => Number(n).toFixed(2).replace('.', ',');
