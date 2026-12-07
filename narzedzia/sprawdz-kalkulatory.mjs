@@ -5,7 +5,7 @@ import { calcScript } from '../src/templates.mjs';
 
 const W = { byId: Object.fromEntries(works.works.map(w => [w.id,w])), units: works.units, categories: works.categories, levels: works.levels };
 const cityOptions = cities.map(c => ({ v: c.slug, t: c.name }));
-const engine = new Function(calcScript + '\nreturn {estimate, F};')();
+const engine = new Function(calcScript + '\nreturn {estimate, F, estimateCsv, drawEstimate, bindSheetActions};')();
 const attr = (html, key) => html.match(new RegExp('\\b' + key + '="([^"]*)"'))?.[1];
 function defaults(html) {
   const values = {};
@@ -53,3 +53,10 @@ for (const calc of CALCS.filter(c=>!c.wlasnyWynik)) {
   }
 }
 console.log('Kalkulatory OK: '+checked+' wycen domyślnych, '+examples+' zgodnych przykładów miejskich.');
+
+const csvExample = engine.estimate(W,[{id:'cyklinowanie',qty:25,cm:5}],1,1);
+const csv = engine.estimateCsv(W,csvExample,{title:'Łódź',sub:'=test',updated:works.meta.updated,url:'https://uslugiceny.pl/'},125.5,'Naprawy "własne"');
+if (!csv.startsWith('\uFEFF') || !csv.includes('\r\n') || !csv.includes('"Cyklinowanie i lakierowanie parkietu"') || !csv.includes('"Naprawy ""własne"""') || !csv.includes('"1300,00";"350,00";"125,50";"1775,50"')) throw Error('Niepoprawny eksport CSV');
+const plain = engine.estimateCsv(W,csvExample,{},0);
+if (plain.includes('"Własna wycena"') || !plain.includes('"1300,00";"350,00";"0,00";"1650,00"')) throw Error('Niepoprawny eksport bez dopłat');
+console.log('Eksport CSV OK: polskie znaki, wartości liczbowe, dopłaty i sumy.');
