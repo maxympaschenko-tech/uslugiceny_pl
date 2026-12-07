@@ -6,7 +6,7 @@ import worksFile from './src/data/works.json' with { type: 'json' };
 import { SITE } from './src/config.mjs';
 import { layout, estimateSheet, levelComparisonPanel, calcScript, field, select, check, money, tytul, odmien, ustawWersjeStylow, ustawWersjeSkryptu } from './src/templates.mjs';
 import { servicePage, serviceCityPage, categoryPage, servicesIndex, slugify } from './src/pages-service.mjs';
-import { CALCS, calcPage, kalkulatoryIndexPage } from './src/pages-calc.mjs';
+import { CALCS, calcPage, kalkulatoryIndexPage, savedEstimatesPage } from './src/pages-calc.mjs';
 import { ikona } from './src/icons.mjs';
 import { sprawdzOfertePage, szukajPage, sezonowoscPage, porownajMiastaPage, pelnyCennikPage, strukturaKosztowPage, aktualizacjePage, jakCzytacPage, umowaPage, odbiorPage, wyborEkipyPage } from './src/pages-tools.mjs';
 import { HASLA, slownikPage } from './src/pages-slownik.mjs';
@@ -947,6 +947,7 @@ for (const mm of METRAZE) {
 }
 
 await write('kalkulatory', kalkulatoryIndexPage());
+await write('moje-kosztorysy', savedEstimatesPage());
 await write('koszty', wyliczeniaIndexPage({ METRAZE, POKOJE, LAZIENKI, KUCHNIE, PODDASZA, BALKONY, DACHY, PODJAZDY, OGRODZENIA, DOMY, DOMY_REMONT, WYKONCZENIA }));
 extraUrls.push('/kalkulatory/', '/koszty/');
 await write('porownanie', porownaniaIndex(POROWNANIA));
