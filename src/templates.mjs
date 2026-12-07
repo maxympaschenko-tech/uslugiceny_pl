@@ -686,22 +686,69 @@ function savedComparisonRows(items, sort = 'recent'){
   if(sort==='high') result.sort((a,b)=>b.total-a.total);
   return result;
 }
+function savedOverviewCsv(items){
+  const cell=value=>{
+    let s=String(value??'');
+    if (/^[\\s]*[=+@-]/.test(s)) s="'"+s;
+    return '"'+s.replace(/"/g,'""')+'"';
+  };
+  const amount=n=>n.toFixed(2).replace('.',',');
+  const rows=[['Kosztorys','Miasto / opis','Parametry','Data zapisu','Baza cen','Robocizna (PLN)','Materiały (PLN)','Koszty własne (PLN)','Rezerwa (PLN)','Budżet (PLN)','Adres kosztorysu']];
+  for(const item of items.filter(validSavedEstimate).slice(0,SAVED_ESTIMATE_LIMIT)){
+    rows.push([item.name,item.title,item.sub,item.savedAt.slice(0,10),item.updated,...['labour','material','extra','reserve','total'].map(k=>amount(item[k])),'https://uslugiceny.pl'+item.href]);
+  }
+  return '\\uFEFF'+rows.map(row=>row.map(cell).join(';')).join('\\r\\n')+'\\r\\n';
+}
+function savedOverviewTable(items){
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const amount=n=>new Intl.NumberFormat('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
+  const rows=items.filter(validSavedEstimate).slice(0,SAVED_ESTIMATE_LIMIT);
+  return '<table class="board saved-comparison-table"><caption>Kwoty zapisane w PLN — nie są aktualnymi ofertami wykonawców.</caption><thead><tr><th scope="col">Kosztorys</th><th scope="col">Robocizna</th><th scope="col">Materiały</th><th scope="col">Koszty własne</th><th scope="col">Rezerwa</th><th scope="col">Budżet</th></tr></thead><tbody>'+rows.map(item=>'<tr><th scope="row"><a href="'+esc(item.href)+'">'+esc(item.name)+'</a><small>'+esc(item.title)+' · '+esc(item.sub)+'</small><small>Baza: '+esc(item.updated)+' · zapis: '+esc(item.savedAt.slice(0,10))+'</small></th>'+['labour','material','extra','reserve','total'].map(k=>'<td>'+amount(item[k])+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+
 function bindSavedOverview(root){
   const list=root.querySelector('[data-saved-overview-list]');
   const sort=root.querySelector('[data-saved-sort]');
   const status=root.querySelector('[data-saved-overview-status]');
+  const table=root.querySelector('[data-saved-table]');
+  const csvButton=root.querySelector('[data-saved-csv]');
+  const view=root.querySelector('[data-saved-view]');
+  let visibleItems=[];
+  function displayMode(){
+    const showTable=view.value==='table'&&visibleItems.length>0;
+    table.hidden=!showTable;
+    list.hidden=showTable;
+  }
   const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const money=n=>F(R(n))+' zł';
   function render(){
     let items;
+    visibleItems=[];
+    table.innerHTML='';
+    csvButton.disabled=true;
+    table.hidden=true;
+    list.hidden=false;
     try{items=savedComparisonRows(readSavedEstimates(window.localStorage),sort.value);}
     catch(e){list.innerHTML='';status.textContent='Nie można odczytać zapisów w tej przeglądarce.';return;}
     status.textContent='Zapisane kosztorysy: '+items.length+' / '+SAVED_ESTIMATE_LIMIT;
     if(!items.length){list.innerHTML='<p class="section-note">Nie masz zapisanych kosztorysów. Otwórz kalkulator i wybierz „Zapisz ten kosztorys”.</p>';return;}
+    visibleItems=items;
+    table.innerHTML=savedOverviewTable(items);
+    csvButton.disabled=false;
+    displayMode();
     const max=Math.max(1,...items.map(x=>x.total));
     list.innerHTML=items.map(item=>'<article class="saved-overview-card"><div><h3>'+esc(item.name)+'</h3><p>'+esc(item.title)+' · '+esc(item.sub)+'</p><p class="saved-overview-date">Zapis: '+esc(item.savedAt.slice(0,10))+' · baza cen: '+esc(item.updated)+'</p></div><strong class="saved-overview-total">'+money(item.total)+'</strong><div class="saved-overview-bar" aria-hidden="true">'+['labour','material','extra','reserve'].map(k=>'<span class="saved-bar-'+k+'" style="width:'+item[k]/max*100+'%"></span>').join('')+'</div><dl>'+[['Robocizna','labour'],['Materiały','material'],['Koszty własne','extra'],['Rezerwa','reserve']].map(([label,key])=>'<div><dt>'+label+'</dt><dd>'+money(item[key])+'</dd></div>').join('')+'</dl><div class="saved-estimate-actions"><a href="'+esc(item.href)+'">Otwórz i przelicz</a><button type="button" data-remove-overview="'+esc(item.href)+'">Usuń</button></div></article>').join('');
   }
   sort.addEventListener('change',render);
+  view.addEventListener('change',displayMode);
+  csvButton.addEventListener('click',()=>{
+    if(!visibleItems.length)return;
+    const url=URL.createObjectURL(new Blob([savedOverviewCsv(visibleItems)],{type:'text/csv;charset=utf-8'}));
+    const a=document.createElement('a');
+    a.href=url;a.download='moje-kosztorysy-uslugiceny.csv';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
   list.addEventListener('click',e=>{
     const button=e.target.closest('[data-remove-overview]');
     if(!button||!list.contains(button))return;
