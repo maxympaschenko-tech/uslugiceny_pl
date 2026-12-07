@@ -1297,3 +1297,14 @@ details > .board-wrap, details .board-wrap { width: 100%; }
 .saved-overview-legend span::before{content:"";display:inline-block;width:.8rem;height:.8rem;background:var(--bar);border-radius:2px;margin-right:.3rem}
 .saved-overview-card dl{font-size:.85rem;margin:0}.saved-overview-card dl div{display:flex;justify-content:space-between;gap:.5rem}.saved-overview-card dd{margin:0;text-align:right}
 .saved-overview-card .saved-estimate-actions{margin-top:auto}
+
+/* Local estimate overview: comparable saved amounts and spreadsheet export. */
+.saved-overview-controls{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;margin:.7rem 0 1rem}
+.saved-overview-controls select,.saved-overview-controls button{font:inherit;padding:.7rem .9rem;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.saved-overview-controls button{cursor:pointer;background:var(--ink);color:white}.saved-overview-controls button:disabled{opacity:.5;cursor:default}
+.saved-overview-controls :focus-visible,.saved-overview-table:focus-visible{outline:3px solid var(--signal-d);outline-offset:2px}
+.saved-overview-table[hidden],.saved-overview-grid[hidden]{display:none!important}
+.saved-overview-table{overflow-x:auto;margin:1rem 0}
+.saved-comparison-table{min-width:790px}.saved-comparison-table caption{text-align:left;padding:.7rem;font-size:.8rem;color:var(--ink-soft)}
+.saved-comparison-table th[scope=row]{text-align:left;min-width:220px;white-space:normal;font-weight:600}.saved-comparison-table th small{display:block;font-weight:400;font-size:.75rem;color:var(--ink-soft);margin-top:.25rem}.saved-comparison-table td{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}.saved-comparison-table td:last-child{font-weight:700}
+@media(max-width:540px){.saved-overview-controls button{width:100%}.saved-overview-controls select{flex:1}}
