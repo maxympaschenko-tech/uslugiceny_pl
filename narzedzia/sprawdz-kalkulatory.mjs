@@ -5,7 +5,7 @@ import { calcScript } from '../src/templates.mjs';
 
 const W = { byId: Object.fromEntries(works.works.map(w => [w.id,w])), units: works.units, categories: works.categories, levels: works.levels };
 const cityOptions = cities.map(c => ({ v: c.slug, t: c.name }));
-const engine = new Function(calcScript + '\nreturn {estimate, F, estimateCsv, drawEstimate, bindSheetActions, printEstimateTable, budgetReserve, validSavedEstimate, storeSavedEstimate, readSavedEstimates, levelComparison, drawLevelComparison, bindLevelComparison};')();
+const engine = new Function(calcScript + '\nreturn {estimate, F, estimateCsv, drawEstimate, bindSheetActions, printEstimateTable, budgetReserve, validSavedEstimate, storeSavedEstimate, readSavedEstimates, savedComparisonRows, levelComparison, drawLevelComparison, bindLevelComparison};')();
 const attr = (html, key) => html.match(new RegExp('\\b' + key + '="([^"]*)"'))?.[1];
 function defaults(html) {
   const values = {};
@@ -135,3 +135,7 @@ savedItems=engine.storeSavedEstimate(savedItems,{...savedItems[3],name:'Zmienion
 if(savedItems.length!==12||savedItems[0].name!=='Zmieniony')throw Error('Duplikat zapisów');
 if(engine.readSavedEstimates({getItem:()=>JSON.stringify([sampleSaved,{href:'//evil.example'}])}).length!==1)throw Error('Walidacja zapisanej listy');
 console.log('Zapis kosztorysów OK: limit, duplikaty, walidacja adresów i kwot.');
+
+const compareSaved=[sampleSaved,{...sampleSaved,href:'/kalkulator/cyklinowanie-parkietu/?area=30',labour:1500,total:2125}];
+if(engine.savedComparisonRows(compareSaved,'high')[0].total!==2125||engine.savedComparisonRows(compareSaved,'low')[0].total!==1925||engine.savedComparisonRows(compareSaved,'recent')[0]!==sampleSaved)throw Error('Sortowanie zapisów');
+console.log('Widok zapisanych kosztorysów OK: kolejność i sortowanie budżetów.');
