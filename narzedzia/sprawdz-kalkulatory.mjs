@@ -5,7 +5,7 @@ import { calcScript } from '../src/templates.mjs';
 
 const W = { byId: Object.fromEntries(works.works.map(w => [w.id,w])), units: works.units, categories: works.categories, levels: works.levels };
 const cityOptions = cities.map(c => ({ v: c.slug, t: c.name }));
-const engine = new Function(calcScript + '\nreturn {estimate, F, estimateCsv, drawEstimate, bindSheetActions};')();
+const engine = new Function(calcScript + '\nreturn {estimate, F, estimateCsv, drawEstimate, bindSheetActions, printEstimateTable};')();
 const attr = (html, key) => html.match(new RegExp('\\b' + key + '="([^"]*)"'))?.[1];
 function defaults(html) {
   const values = {};
@@ -60,3 +60,9 @@ if (!csv.startsWith('\uFEFF') || !csv.includes('\r\n') || !csv.includes('"Cyklin
 const plain = engine.estimateCsv(W,csvExample,{},0);
 if (plain.includes('"Własna wycena"') || !plain.includes('"1300,00";"350,00";"0,00";"1650,00"')) throw Error('Niepoprawny eksport bez dopłat');
 console.log('Eksport CSV OK: polskie znaki, wartości liczbowe, dopłaty i sumy.');
+
+const printed = engine.printEstimateTable(W,csvExample,125.5,'Naprawy <dodatkowe>');
+if (!printed.includes('Naprawy &lt;dodatkowe&gt;') || !printed.includes('1775,50'.replace('1775','1\u00a0775')) && !printed.includes('1775,50') || !printed.includes('Robocizna') || !printed.includes('Materiały')) throw Error('Niepoprawny wydruk kosztorysu');
+const withoutExtra = engine.printEstimateTable(W,csvExample,0,'Nie dodawać');
+if(withoutExtra.includes('Nie dodawać') || !withoutExtra.includes('Cyklinowanie i lakierowanie parkietu')) throw Error('Niepoprawny wydruk bez dopłat');
+console.log('Wydruk OK: pozycje, robocizna, materiały, dopłaty, suma i kodowanie HTML.');
