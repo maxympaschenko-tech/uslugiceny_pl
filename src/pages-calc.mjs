@@ -1338,6 +1338,11 @@ export function savedEstimatesPage() {
   <p><a href="${R}kalkulatory/">Wybierz kalkulator i zapisz nową wycenę</a></p>
   <div id="saved-overview" hidden>
     <div class="guide-filter-wrap"><label for="saved-sort">Kolejność kosztorysów</label><div class="calc-filter-actions"><select id="saved-sort" data-saved-sort><option value="recent">Ostatnio zapisane</option><option value="low">Od najniższego budżetu</option><option value="high">Od najwyższego budżetu</option></select></div><p role="status" aria-live="polite" data-saved-overview-status class="guide-search-status"></p></div>
+    <div class="saved-overview-controls">
+      <label for="saved-view">Widok</label><select id="saved-view" data-saved-view><option value="cards">Karty</option><option value="table">Tabela porównawcza</option></select>
+      <button type="button" data-saved-csv disabled>Pobierz porównanie CSV</button>
+    </div>
+    <div class="board-wrap saved-overview-table" data-saved-table hidden tabindex="0" role="region" aria-label="Porównanie zapisanych kosztorysów"></div>
     <div class="saved-overview-legend"><span class="saved-bar-labour">Robocizna</span><span class="saved-bar-material">Materiały</span><span class="saved-bar-extra">Koszty własne</span><span class="saved-bar-reserve">Rezerwa</span></div>
     <div class="saved-overview-grid" data-saved-overview-list></div>
   </div>
