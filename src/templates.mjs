@@ -652,7 +652,89 @@ function bindForm(form, run){
     if (fields.some(el => params.has(el.name))) syncUrl(form);
   }
 }
+const SAVED_ESTIMATE_KEY = 'uslugiceny.saved-estimates.v1';
+const SAVED_ESTIMATE_LIMIT = 12;
+function validSavedEstimate(item){
+  return item && typeof item === 'object' &&
+    typeof item.href === 'string' && /^\\/(?:kalkulator\\/[a-z0-9-]+|koszt-remontu\\/[0-9]+-m2)\\/\\?(?:[^#\\r\\n]*)$/.test(item.href) &&
+    item.href.length <= 4096 &&
+    ['name','title','sub','updated','savedAt'].every(k=>typeof item[k]==='string'&&item[k].length<=500) &&
+    ['labour','material','extra','reserve','total'].every(k=>Number.isFinite(item[k])&&item[k]>=0) &&
+    Math.abs(item.total-item.labour-item.material-item.extra-item.reserve)<0.01;
+}
+function readSavedEstimates(storage){
+  const raw = JSON.parse(storage.getItem(SAVED_ESTIMATE_KEY) || '[]');
+  return Array.isArray(raw) ? raw.filter(validSavedEstimate).slice(0,SAVED_ESTIMATE_LIMIT) : [];
+}
+function storeSavedEstimate(items,item){
+  if(!validSavedEstimate(item)) throw Error('Nieprawidłowy kosztorys');
+  return [item,...items.filter(x=>validSavedEstimate(x)&&x.href!==item.href)].slice(0,SAVED_ESTIMATE_LIMIT);
+}
+function savedEstimateHref(form, pathname, reserveRate){
+  const params = new URLSearchParams();
+  for(const el of form.querySelectorAll('[name]')){
+    if(el.type==='checkbox') params.set(el.name,el.checked?'1':'0');
+    else if(el.type==='radio'){if(el.checked) params.set(el.name,el.value);}
+    else params.set(el.name,el.value);
+  }
+  if(reserveRate) params.set('reserve',String(reserveRate));
+  return pathname+'?'+params.toString();
+}
+function bindSavedEstimates(sheet){
+  const panel = sheet.querySelector('[data-saved-estimates]');
+  if(!panel) return;
+  const save = panel.querySelector('[data-save-estimate]');
+  const list = panel.querySelector('[data-saved-list]');
+  const status = panel.querySelector('[data-saved-status]');
+  const esc = s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const money = n=>F(R(n))+' zł';
+  function render(items){
+    list.innerHTML = items.length ? items.map((item,i)=>
+      '<article class="saved-estimate-card"><h3>'+esc(item.name)+'</h3><p>'+esc(item.title)+' · '+esc(item.sub)+'</p><strong>'+money(item.total)+'</strong><dl><div><dt>Robocizna</dt><dd>'+money(item.labour)+'</dd></div><div><dt>Materiały</dt><dd>'+money(item.material)+'</dd></div>'+(item.extra?'<div><dt>Koszty własne</dt><dd>'+money(item.extra)+'</dd></div>':'')+(item.reserve?'<div><dt>Rezerwa</dt><dd>'+money(item.reserve)+'</dd></div>':'')+'</dl><p>Zapisano: '+esc(item.savedAt.slice(0,10))+' · baza: '+esc(item.updated)+'</p><div class="saved-estimate-actions"><a href="'+esc(item.href)+'">Otwórz i przelicz</a><button type="button" data-remove-saved="'+i+'" aria-label="Usuń zapisany kosztorys '+esc(item.name)+'">Usuń</button></div></article>'
+    ).join('') : '<p class="section-note">Nie masz jeszcze zapisanych kosztorysów.</p>';
+  }
+  function load(){
+    try{return readSavedEstimates(window.localStorage);}
+    catch(e){status.textContent='Nie można odczytać zapisów w tej przeglądarce.';return [];}
+  }
+  function write(items,message){
+    try{window.localStorage.setItem(SAVED_ESTIMATE_KEY,JSON.stringify(items));render(items);status.textContent=message;}
+    catch(e){status.textContent='Nie udało się zapisać zmian. Sprawdź ustawienia pamięci przeglądarki.';}
+  }
+  save.addEventListener('click',()=>{
+    const state=estimateSnapshots.get(sheet);
+    const form=document.getElementById('calc');
+    if(!state||!form) return;
+    if(Array.from(form.querySelectorAll('[name]')).some(el=>!validField(el))){
+      status.textContent='Najpierw popraw nieprawidłowe pola.';return;
+    }
+    const b=budgetReserve(state.est.total,state.extra,state.reserveRate);
+    const item={
+      href:savedEstimateHref(form,location.pathname,b.rate),
+      name:(document.querySelector('main h1')?.textContent||'Kosztorys').trim().slice(0,500),
+      title:(sheet.querySelector('[data-sheet-title]')?.textContent||'').slice(0,500),
+      sub:(sheet.querySelector('[data-sheet-sub]')?.textContent||'').slice(0,500),
+      updated:sheet.dataset.priceUpdated||'',
+      savedAt:new Date().toISOString(),
+      labour:state.est.labour,material:state.est.material,extra:state.extra,reserve:b.reserve,total:b.total
+    };
+    if(!validSavedEstimate(item)){status.textContent='Nie można zapisać tego kosztorysu.';return;}
+    write(storeSavedEstimate(load(),item),'Zapisano kosztorys w tej przeglądarce.');
+  });
+  list.addEventListener('click',event=>{
+    const button=event.target.closest('[data-remove-saved]');
+    if(!button||!list.contains(button))return;
+    const items=load(),i=Number(button.dataset.removeSaved);
+    if(!Number.isInteger(i)||i<0||i>=items.length)return;
+    write(items.filter((_,j)=>j!==i),'Usunięto zapisany kosztorys.');
+  });
+  window.addEventListener('storage',event=>{if(event.key===SAVED_ESTIMATE_KEY||event.key===null)render(load());});
+  render(load());
+  panel.hidden=false;
+}
+
 function bindSheetActions(sheet){
+  bindSavedEstimates(sheet);
   const btnPrint = sheet.querySelector('[data-print]');
   const btnCopy = sheet.querySelector('[data-copy]');
   const btnCsv = sheet.querySelector('[data-estimate-csv]');
@@ -721,6 +803,13 @@ export function estimateSheet({ title, sub = '', id = 'sheet' }) {
     <button type="button" data-copy>Kopiuj link do wyceny</button>
     <button type="button" data-estimate-csv disabled>Pobierz kosztorys CSV</button>
   </div>
+  <section class="saved-estimates" data-saved-estimates hidden aria-label="Moje kosztorysy">
+    <h2>Moje kosztorysy</h2>
+    <p>Zachowaj do 12 ostatnich wariantów tylko w tej przeglądarce, bez konta. Zapisane kwoty to stan z dnia zapisu; otwarcie przelicza je według aktualnej bazy.</p>
+    <button type="button" data-save-estimate>Zapisz ten kosztorys</button>
+    <p data-saved-status role="status" aria-live="polite"></p>
+    <div data-saved-list class="saved-estimate-list"></div>
+  </section>
   <p class="receipt-foot">Zakres i wariant materiałów wynikają z parametrów kalkulatora. Ekipa może podzielić robociznę i materiał inaczej. Link zawiera wpisane parametry, więc możesz wysłać to wyliczenie wykonawcy.</p>
 </div>`;
 }
