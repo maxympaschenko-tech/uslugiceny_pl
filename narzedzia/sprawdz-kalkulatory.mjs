@@ -5,7 +5,7 @@ import { calcScript } from '../src/templates.mjs';
 
 const W = { byId: Object.fromEntries(works.works.map(w => [w.id,w])), units: works.units, categories: works.categories, levels: works.levels };
 const cityOptions = cities.map(c => ({ v: c.slug, t: c.name }));
-const engine = new Function(calcScript + '\nreturn {estimate, F, estimateCsv, drawEstimate, bindSheetActions, printEstimateTable, levelComparison, drawLevelComparison, bindLevelComparison};')();
+const engine = new Function(calcScript + '\nreturn {estimate, F, estimateCsv, drawEstimate, bindSheetActions, printEstimateTable, budgetReserve, levelComparison, drawLevelComparison, bindLevelComparison};')();
 const attr = (html, key) => html.match(new RegExp('\\b' + key + '="([^"]*)"'))?.[1];
 function defaults(html) {
   const values = {};
@@ -116,3 +116,12 @@ for(const city of cities){
   }
 }
 console.log('Porównanie standardów OK: '+compared+' wariantów z kosztami własnymi.');
+
+const contingency=engine.budgetReserve(1650,125.5,15);
+if(Math.abs(contingency.reserve-266.325)>1e-7||Math.abs(contingency.total-2041.825)>1e-7||engine.budgetReserve(1650,125.5,999).rate!==0) throw Error('Błędna rezerwa');
+const reserveCsv=engine.estimateCsv(W,csvExample,{},125.5,'Naprawy',15);
+if(!reserveCsv.includes('Rezerwa budżetowa (15%)')||!reserveCsv.includes('Budżet z rezerwą')||!reserveCsv.includes('2041,83')) throw Error('Brak rezerwy w CSV');
+const reservePrint=engine.printEstimateTable(W,csvExample,125.5,'Naprawy',15);
+if(!reservePrint.includes('Rezerwa budżetowa (15%)')||!reservePrint.replace(/\s/g,'').includes('2041,83')) throw Error('Brak rezerwy na wydruku');
+if(engine.estimateCsv(W,csvExample,{},0).includes('Budżet z rezerwą')) throw Error('Rezerwa dodana bez wyboru');
+console.log('Rezerwa OK: procent, koszty własne, CSV i wydruk.');
