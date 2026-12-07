@@ -5,7 +5,7 @@ import { calcScript } from '../src/templates.mjs';
 
 const W = { byId: Object.fromEntries(works.works.map(w => [w.id,w])), units: works.units, categories: works.categories, levels: works.levels };
 const cityOptions = cities.map(c => ({ v: c.slug, t: c.name }));
-const engine = new Function(calcScript + '\nreturn {estimate, F, estimateCsv, drawEstimate, bindSheetActions, printEstimateTable};')();
+const engine = new Function(calcScript + '\nreturn {estimate, F, estimateCsv, drawEstimate, bindSheetActions, printEstimateTable, levelComparison, drawLevelComparison, bindLevelComparison};')();
 const attr = (html, key) => html.match(new RegExp('\\b' + key + '="([^"]*)"'))?.[1];
 function defaults(html) {
   const values = {};
@@ -104,3 +104,15 @@ if(area.value!=='25'||runs!==2) throw Error('Nie przywrócono ostatniej poprawne
 area.value='30';listeners.input();
 if(last.area!==30||!savedUrl.includes('area=30')) throw Error('Nie zapisano aktualnej ilości');
 console.log('Walidacja OK: puste pola, zakres, krok, błędne parametry URL, przywracanie i zapis.');
+
+const comparisonLines=[{id:'cyklinowanie',qty:25,cm:5},{id:'listwy',qty:18,cm:5}];
+let compared=0;
+for(const city of cities){
+  const variants=engine.levelComparison(W,comparisonLines,city.coef,250);
+  for(const variant of variants){
+    const expected=engine.estimate(W,comparisonLines,city.coef,works.levels.find(l=>l.id===variant.id).k);
+    if(Math.abs(variant.total-(expected.total+250))>1e-7 || variant.extra!==250 || variant.labour!==expected.labour || variant.material!==expected.material) throw Error('Porównanie standardów: '+city.slug);
+    compared++;
+  }
+}
+console.log('Porównanie standardów OK: '+compared+' wariantów z kosztami własnymi.');
