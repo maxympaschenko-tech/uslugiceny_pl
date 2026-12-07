@@ -5,7 +5,7 @@ import { calcScript } from '../src/templates.mjs';
 
 const W = { byId: Object.fromEntries(works.works.map(w => [w.id,w])), units: works.units, categories: works.categories, levels: works.levels };
 const cityOptions = cities.map(c => ({ v: c.slug, t: c.name }));
-const engine = new Function(calcScript + '\nreturn {estimate, F, estimateCsv, drawEstimate, bindSheetActions, printEstimateTable, budgetReserve, levelComparison, drawLevelComparison, bindLevelComparison};')();
+const engine = new Function(calcScript + '\nreturn {estimate, F, estimateCsv, drawEstimate, bindSheetActions, printEstimateTable, budgetReserve, validSavedEstimate, storeSavedEstimate, readSavedEstimates, levelComparison, drawLevelComparison, bindLevelComparison};')();
 const attr = (html, key) => html.match(new RegExp('\\b' + key + '="([^"]*)"'))?.[1];
 function defaults(html) {
   const values = {};
@@ -125,3 +125,13 @@ const reservePrint=engine.printEstimateTable(W,csvExample,125.5,'Naprawy',15);
 if(!reservePrint.includes('Rezerwa budżetowa (15%)')||!reservePrint.replace(/\s/g,'').includes('2041,83')) throw Error('Brak rezerwy na wydruku');
 if(engine.estimateCsv(W,csvExample,{},0).includes('Budżet z rezerwą')) throw Error('Rezerwa dodana bez wyboru');
 console.log('Rezerwa OK: procent, koszty własne, CSV i wydruk.');
+
+const sampleSaved={href:'/kalkulator/cyklinowanie-parkietu/?area=25',name:'Parkiet',title:'Łódź',sub:'25 m²',updated:'2026-08',savedAt:'2026-12-07T12:00:00Z',labour:1300,material:350,extra:100,reserve:175,total:1925};
+if(!engine.validSavedEstimate(sampleSaved)||engine.validSavedEstimate({...sampleSaved,href:'javascript:alert(1)'})||engine.validSavedEstimate({...sampleSaved,total:1}))throw Error('Niepoprawna walidacja zapisów');
+let savedItems=[];
+for(let i=0;i<15;i++)savedItems=engine.storeSavedEstimate(savedItems,{...sampleSaved,href:'/kalkulator/cyklinowanie-parkietu/?area='+i});
+if(savedItems.length!==12||!savedItems[0].href.endsWith('14'))throw Error('Limit zapisów');
+savedItems=engine.storeSavedEstimate(savedItems,{...savedItems[3],name:'Zmieniony'});
+if(savedItems.length!==12||savedItems[0].name!=='Zmieniony')throw Error('Duplikat zapisów');
+if(engine.readSavedEstimates({getItem:()=>JSON.stringify([sampleSaved,{href:'//evil.example'}])}).length!==1)throw Error('Walidacja zapisanej listy');
+console.log('Zapis kosztorysów OK: limit, duplikaty, walidacja adresów i kwot.');
