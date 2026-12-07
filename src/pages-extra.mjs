@@ -2,7 +2,7 @@
 // 1) metraże ("ile kosztuje remont mieszkania 50 m2") — najczęstsza forma pytania o remont,
 // 2) porównania ("wylewka cementowa czy anhydrytowa") — pytanie zadawane tuż przed decyzją.
 // Obie korzystają z tych samych danych co reszta serwisu, więc nie rozjadą się z cennikiem.
-import { layout, estimateSheet, calcScript, field, select, money, tytul } from './templates.mjs';
+import { layout, estimateSheet, levelComparisonPanel, calcScript, field, select, money, tytul } from './templates.mjs';
 import { SITE } from './config.mjs';
 
 const R = SITE.root;
@@ -72,6 +72,7 @@ export function metrazPage({ mm, cities, turnkeyPerM2, levels, cityOptions, W_JS
     </div>
     <div class="sticky-sheet">${estimateSheet({ title: `Mieszkanie ${mm.m} m²`, sub: '' })}</div>
   </div>
+  ${levelComparisonPanel()}
 
   <p class="receipt-foot" style="margin-top:1.4rem">Chcesz zmienić zakres prac? Przejdź do <a href="${R}kalkulator/remont-mieszkania/">pełnego kalkulatora</a> z wyborem demontaży, elektryki i łazienki. Kolejność etapów opisuje <a href="${R}poradnik/kolejnosc-prac-remontowych/">poradnik o remoncie krok po kroku</a>, a jeśli remontujesz pomieszczeniami, zacznij od <a href="${R}poradnik/remont-pokoju-krok-po-kroku/">poradnika o remoncie pokoju</a>.</p>
 </div></section>`,
@@ -104,6 +105,8 @@ const SCOPE = ${SCOPE_JSON};
 (function(){
   const f = document.getElementById('calc');
   const sheet = document.getElementById('sheet');
+  const comparison = document.getElementById('level-comparison');
+  if (comparison) bindLevelComparison(comparison, f);
   bindForm(f, () => {
     const v = readForm(f);
     const a = v.area || 0;
@@ -113,6 +116,7 @@ const SCOPE = ${SCOPE_JSON};
       id, qty: Math.round((id === SCOPE.doorsItem ? Math.max(2, Math.round(a / 18)) : q * a) * 100) / 100, cm: 5
     }));
     const est = estimate(W, L, coef, level.k);
+    if (comparison) drawLevelComparison(comparison, W, L, coef, level.id, 0, cityName);
     drawEstimate(sheet, W, est, { perM2: a });
     sheet.querySelector('[data-sheet-title]').textContent = cityName + ', ' + F(a) + ' m²';
     sheet.querySelector('[data-sheet-sub]').textContent = 'standard ' + level.name.toLowerCase();
