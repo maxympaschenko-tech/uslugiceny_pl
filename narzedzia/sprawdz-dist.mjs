@@ -286,7 +286,10 @@ for (const path of ['kalkulator/remont-mieszkania/index.html', 'kalkulator/lazie
   ]);
 }
 const calculatorSlugs = [...new Set(['remont-mieszkania', 'lazienka', 'wylewka', ...CALCS.map(calc => calc.slug)])];
-for (const slug of calculatorSlugs) html('kalkulator/' + slug + '/index.html');
+for (const slug of calculatorSlugs) html('kalkulator/' + slug + '/index.html', slug === 'materialy' ? [] : [
+  ['data-reserve-rate', 'wyboru rezerwy'],
+  ['data-reserve-total', 'budżetu z rezerwą'],
+]);
 exists('assets/kalkulator.js');
 if (existsSync(join(root, 'assets/kalkulator.js'))) scriptCheck(readFileSync(join(root, 'assets/kalkulator.js'), 'utf8'), 'assets/kalkulator.js');
 exists('sitemap.xml');
