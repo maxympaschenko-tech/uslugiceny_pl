@@ -1231,3 +1231,22 @@ details > .board-wrap, details .board-wrap { width: 100%; }
   .print-estimate-note,.print-estimate-meta{font-size:8pt;line-height:1.4;margin-top:8pt;overflow-wrap:anywhere;color:#333}
   .has-print-estimate-table .receipt-foot{display:none}
 }
+
+/* Compare price levels with exactly the same scope. */
+.calc-level-compare[hidden]{display:none!important}
+.calc-level-compare{padding:0;margin:2.1rem 0}
+.level-comparison-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.level-comparison-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:1rem;display:flex;flex-direction:column;min-width:0}
+.level-comparison-card.is-selected{border:2px solid var(--signal-d)}
+.level-comparison-card h3{margin:0;font-size:1.05rem}
+.level-comparison-total{font-size:clamp(1.1rem,2.2vw,1.65rem);font-weight:700;margin:.6rem 0;font-variant-numeric:tabular-nums}
+.level-comparison-bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden}
+.level-comparison-bar span{display:block;height:100%;background:var(--signal-d);border-radius:8px}
+.level-comparison-card dl{font-size:.84rem;margin:.8rem 0}
+.level-comparison-card dl div{display:flex;justify-content:space-between;gap:.5rem}
+.level-comparison-card dd{margin:0;font-weight:600;text-align:right}
+.level-comparison-delta{font-size:.82rem;color:var(--ink-soft);margin:0 0 .8rem}
+.level-comparison-card button{margin-top:auto;padding:.7rem .5rem;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:.85rem;cursor:pointer}
+.level-comparison-card button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+.level-comparison-card button:focus-visible{outline:3px solid var(--signal-d);outline-offset:2px}
+@media(max-width:680px){.level-comparison-grid{grid-template-columns:1fr}.level-comparison-card{padding:.9rem}}
