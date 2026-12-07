@@ -289,6 +289,9 @@ html('moje-kosztorysy/index.html', [
   ['noindex, follow','prywatnego widoku bez indeksowania'],
   ['data-saved-overview-list','listy zapisów'],
   ['data-saved-sort','sortowania'],
+  ['data-saved-view','wyboru widoku'],
+  ['data-saved-table','tabeli porównawczej'],
+  ['data-saved-csv','eksportu porównania CSV'],
   ['bindSavedOverview(', 'obsługi zapisów'],
 ]);
 html('kalkulatory/index.html', [['/moje-kosztorysy/','odnośnika do zapisanych kosztorysów']]);
