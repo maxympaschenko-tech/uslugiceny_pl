@@ -1213,3 +1213,21 @@ details > .board-wrap, details .board-wrap { width: 100%; }
 .calc-filter-actions button{padding:.78rem 1rem;border:1px solid #B8CDC5;border-radius:12px;background:#fff;color:var(--ink);font:inherit;cursor:pointer}
 .calc-filter-actions button:disabled{opacity:.5;cursor:default}
 .calc-filter-actions :focus-visible{outline:3px solid var(--signal-d);outline-offset:2px}
+
+/* Detailed estimate print/PDF, without changing the on-screen receipt. */
+.print-estimate-detail{display:none}
+@media print {
+  .print-estimate-detail{display:block}
+  .has-print-estimate-table > [data-rows],.has-print-estimate-table > .total,.has-print-estimate-table > .split{display:none!important}
+  .sticky-sheet:has(.has-print-estimate-table) > #manual-budget{display:none!important}
+  .print-estimate-table{width:100%;border-collapse:collapse;font-size:9pt;margin-top:.6rem;table-layout:fixed;color:#111}
+  .print-estimate-table th,.print-estimate-table td{padding:5pt 4pt;border-bottom:1px solid #bbb;text-align:left;overflow-wrap:anywhere}
+  .print-estimate-table th:first-child{width:37%}
+  .print-estimate-table .num{text-align:right;font-variant-numeric:tabular-nums}
+  .print-estimate-table thead{display:table-header-group}
+  .print-estimate-table tfoot{display:table-row-group;font-weight:bold;border-top:2px solid #222}
+  .print-estimate-table tr{break-inside:avoid;page-break-inside:avoid}
+  .print-estimate-category{break-after:avoid}
+  .print-estimate-note,.print-estimate-meta{font-size:8pt;line-height:1.4;margin-top:8pt;overflow-wrap:anywhere;color:#333}
+  .has-print-estimate-table .receipt-foot{display:none}
+}
