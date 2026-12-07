@@ -140,6 +140,13 @@ html('poradnik/cyklinowanie-parkietu-i-lakierowanie-krok-po-kroku/index.html', [
 html('uslugi/podlogi/index.html', [['/kalkulator/cyklinowanie-parkietu/', 'kalkulatora cyklinowania']]);
 html('podlogi/cyklinowanie-i-lakierowanie-parkietu/warszawa/index.html', [['/kalkulator/cyklinowanie-parkietu/?city=warszawa', 'regionalnego kalkulatora cyklinowania']]);
 html('kalkulatory/index.html', [
+  ['id="calc-filter"', 'wyszukiwarki kalkulatorów'],
+  ['id="calc-category"', 'filtra kategorii'],
+  ['id="calc-reset"', 'resetu filtrów'],
+  ['id="calc-filter-status"', 'licznika wyników'],
+  ['data-calc-group=', 'grup kalkulatorów'],
+  ['data-calc-card', 'kart kalkulatorów'],
+  ...CALCS.map(c => ['/kalkulator/' + c.slug + '/', 'karty ' + c.slug]),
   ['/kalkulator/cyklinowanie-parkietu/', 'odnośnika do kalkulatora cyklinowania'],
   ['/kalkulator/montaz-drzwi/', 'odnośnika do kalkulatora drzwi'],
   ['/kalkulator/fotowoltaika/', 'odnośnika do kalkulatora PV'],
