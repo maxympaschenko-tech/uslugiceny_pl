@@ -1,7 +1,7 @@
 // Proste kalkulatory jednego zakresu robót: malowanie, płytki, gładzie.
 // Każdy dostaje własny adres, bo każdy odpowiada na inne zapytanie w wyszukiwarce.
 // Silnik wyceny jest wspólny, różni się tylko formularz i sposób liczenia ilości.
-import { layout, estimateSheet, calcScript, field, select, check, money } from './templates.mjs';
+import { layout, estimateSheet, levelComparisonPanel, calcScript, field, select, check, money } from './templates.mjs';
 import { SITE } from './config.mjs';
 import { guideImage } from './photo-guides.mjs';
 
@@ -1174,12 +1174,7 @@ export function calcPage({ c, cityOptions, W_JSON, CITY_MAP, sourceFlag }) {
     </div>
   </div>
 
-  ${compareLevels ? `<section class="calc-level-compare" id="level-comparison" hidden aria-labelledby="level-comparison-title">
-    <h2 id="level-comparison-title">Porównaj standardy cenowe</h2>
-    <p class="section-note">Ten sam zakres, ilości i miasto. Zmieniamy tylko współczynniki cenowe modelu; nie dobieramy innych produktów ani technologii. ${c.manualBudget ? 'Wpisane koszty własne są identyczne w każdym wariancie.' : ''}</p>
-    <div class="level-comparison-grid" data-level-cards></div>
-    <p class="guide-search-status" data-level-status role="status" aria-live="polite"></p>
-  </section>` : ''}
+  ${compareLevels ? levelComparisonPanel({ ownCosts: c.manualBudget }) : ''}
   ${cityExampleTable(c, W_JSON, CITY_MAP)}
 
   ${(c.kontekst || []).map(([t, p]) => `<h2 style="margin-top:2.2rem">${t}</h2><p class="section-note">${p}</p>`).join('')}
