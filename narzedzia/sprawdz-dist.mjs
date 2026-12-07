@@ -131,6 +131,8 @@ html('uslugi/okna-i-drzwi/index.html', [['/kalkulator/montaz-drzwi/', 'kalkulato
 html('okna-i-drzwi/montaz-drzwi-zewnetrznych/warszawa/index.html', [['/kalkulator/montaz-drzwi/?city=warszawa&amp;wewn=0', 'kalkulatora drzwi zewnętrznych']]);
 html('kalkulator/cyklinowanie-parkietu/index.html', [
   ['data-estimate-csv', 'eksportu kosztorysu CSV'],
+  ['data-print-estimate-table', 'szczegółowego wydruku'],
+  ['data-print-link', 'adresu kosztorysu na wydruku'],
   ['extra: Math.max(0, v.equipment || 0)', 'dopłat w eksporcie CSV'],
   ...['area','trim','level','equipment'].map(name => ['name="' + name + '"', 'pola ' + name]),
   ['data-combined-total', 'budżetu renowacji'],
