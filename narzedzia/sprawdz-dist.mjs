@@ -278,6 +278,13 @@ html('podlogi/wylewka-cementowa/warszawa/index.html', [
   ['class="service-cost-chart"', 'miejskiego podziału ceny'],
 ]);
 
+for (const path of ['kalkulator/remont-mieszkania/index.html', 'kalkulator/lazienka/index.html', 'koszt-remontu/30-m2/index.html', 'koszt-remontu/50-m2/index.html']) {
+  html(path, [
+    ['id="level-comparison"', 'porównania standardów'],
+    ['bindLevelComparison(comparison, f)', 'obsługi wyboru standardu'],
+    ['drawLevelComparison(comparison, W, L, coef, level.id, 0, cityName)', 'aktualizacji porównania'],
+  ]);
+}
 const calculatorSlugs = [...new Set(['remont-mieszkania', 'lazienka', 'wylewka', ...CALCS.map(calc => calc.slug)])];
 for (const slug of calculatorSlugs) html('kalkulator/' + slug + '/index.html');
 exists('assets/kalkulator.js');
