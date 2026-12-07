@@ -367,7 +367,35 @@ function bindLevelComparison(root, form){
 }
 
 const estimateSnapshots = new WeakMap();
-function estimateCsv(W, est, meta = {}, extra = 0, extraLabel = 'Dodatkowe koszty'){
+const RESERVE_OPTIONS = [0,5,10,15,20,25,30];
+function budgetReserve(base, extra = 0, percent = 0){
+  const subtotal = base + Math.max(0,Number(extra)||0);
+  const rate = RESERVE_OPTIONS.includes(Number(percent)) ? Number(percent) : 0;
+  const reserve = subtotal * rate / 100;
+  return {subtotal,rate,reserve,total:subtotal+reserve};
+}
+function refreshEstimateBudget(sheet){
+  const state = estimateSnapshots.get(sheet);
+  if (!state) return;
+  const control = sheet.querySelector('[data-reserve-rate]');
+  const b = budgetReserve(state.est.total,state.extra,control?.value || 0);
+  state.reserveRate = b.rate;
+  const panel = sheet.querySelector('[data-reserve-panel]');
+  if (panel) {
+    const money = n => F(R(n)) + ' zł';
+    panel.querySelector('[data-reserve-subtotal]').textContent = money(b.subtotal);
+    panel.querySelector('[data-reserve-amount]').textContent = money(b.reserve);
+    panel.querySelector('[data-reserve-total]').textContent = money(b.total);
+    panel.hidden = false;
+  }
+  const printTable = sheet.querySelector('[data-print-estimate-table]');
+  if (printTable) {
+    printTable.innerHTML = printEstimateTable(state.W,state.est,state.extra,state.extraLabel,b.rate);
+    sheet.classList.add('has-print-estimate-table');
+  }
+}
+
+function estimateCsv(W, est, meta = {}, extra = 0, extraLabel = 'Dodatkowe koszty', reserveRate = 0){
   const number = n => Number(n).toFixed(2).replace('.', ',');
   const cell = value => {
     let s = String(value ?? '');
@@ -389,6 +417,11 @@ function estimateCsv(W, est, meta = {}, extra = 0, extraLabel = 'Dodatkowe koszt
   }
   if (extra > 0) rows.push(['Pozycja','Własna wycena',extraLabel,'','',number(0),number(0),number(extra),number(extra)]);
   rows.push(['Podsumowanie','','Łącznie','','',number(est.labour),number(est.material),number(extra),number(est.total + extra)]);
+  const b = budgetReserve(est.total,extra,reserveRate);
+  if (b.rate > 0) {
+    rows.push(['Rezerwa','','Rezerwa budżetowa ('+b.rate+'%)','','','','','',number(b.reserve)]);
+    rows.push(['Budżet','','Budżet z rezerwą','','','','','',number(b.total)]);
+  }
   return '\\uFEFF' + rows.map(row => Array.from({length:9}, (_,i)=>cell(row[i])).join(';')).join('\\r\\n') + '\\r\\n';
 }
 function downloadEstimateCsv(sheet){
@@ -399,7 +432,7 @@ function downloadEstimateCsv(sheet){
     sub:sheet.querySelector('[data-sheet-sub]')?.textContent,
     updated:sheet.dataset.priceUpdated,
     url:location.href
-  },state.extra,state.extraLabel);
+  },state.extra,state.extraLabel,state.reserveRate);
   const url = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
   const a = document.createElement('a');
   a.href = url;
@@ -410,7 +443,7 @@ function downloadEstimateCsv(sheet){
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function printEstimateTable(W, est, extra, extraLabel){
+function printEstimateTable(W, est, extra, extraLabel, reserveRate = 0){
   const escape = v => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const number = n => new Intl.NumberFormat('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
   const cells = values => '<tr>' + values.map((v,i)=>'<td'+(i>0?' class="num"':'')+'>'+escape(v)+'</td>').join('') + '</tr>';
@@ -423,17 +456,21 @@ function printEstimateTable(W, est, extra, extraLabel){
   }
   if (extra > 0) rows += cells([extraLabel,'—','—','—',number(extra)]);
   if (!rows) rows = '<tr><td colspan="5">Brak wycenionych pozycji.</td></tr>';
-  return '<table class="print-estimate-table"><thead><tr><th scope="col">Pozycja</th><th scope="col">Ilość</th><th scope="col">Robocizna</th><th scope="col">Materiały</th><th scope="col">Razem (PLN)</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><th colspan="2" scope="row">Łączny budżet (PLN)</th><td class="num">'+number(est.labour)+'</td><td class="num">'+number(est.material)+'</td><td class="num">'+number(est.total+extra)+'</td></tr></tfoot></table><p class="print-estimate-note">Kwoty w PLN, zaokrąglone do groszy. Suma liczona z niezaokrąglonych wartości; pozycje własne nie wchodzą do kolumn robocizny ani materiałów.</p>';
+  const b = budgetReserve(est.total,extra,reserveRate);
+  const reserveRows = b.rate > 0 ? '<tr><th colspan="4" scope="row">Rezerwa budżetowa ('+b.rate+'%)</th><td class="num">'+number(b.reserve)+'</td></tr><tr><th colspan="4" scope="row">Budżet z rezerwą (PLN)</th><td class="num">'+number(b.total)+'</td></tr>' : '';
+  return '<table class="print-estimate-table"><thead><tr><th scope="col">Pozycja</th><th scope="col">Ilość</th><th scope="col">Robocizna</th><th scope="col">Materiały</th><th scope="col">Razem (PLN)</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><th colspan="2" scope="row">Łączny budżet (PLN)</th><td class="num">'+number(est.labour)+'</td><td class="num">'+number(est.material)+'</td><td class="num">'+number(est.total+extra)+'</td></tr>'+reserveRows+'</tfoot></table><p class="print-estimate-note">Kwoty w PLN, zaokrąglone do groszy. Suma liczona z niezaokrąglonych wartości; pozycje własne nie wchodzą do kolumn robocizny ani materiałów.</p>';
 }
 
 function drawEstimate(root, W, est, opts){
   opts = opts || {};
   estimateSnapshots.set(root, {W, est, extra:Math.max(0,Number(opts.extra)||0), extraLabel:opts.extraLabel || 'Dodatkowe koszty'});
-  const printTable = root.querySelector('[data-print-estimate-table]');
-  if (printTable) {
-    printTable.innerHTML = printEstimateTable(W,est,Math.max(0,Number(opts.extra)||0),opts.extraLabel || 'Dodatkowe koszty');
-    root.classList.add('has-print-estimate-table');
+  const reserveControl = root.querySelector('[data-reserve-rate]');
+  if (reserveControl && !reserveControl.dataset.initialized) {
+    const raw = new URLSearchParams(location.search).get('reserve');
+    reserveControl.value = String(budgetReserve(0,0,raw).rate);
+    reserveControl.dataset.initialized = '1';
   }
+  refreshEstimateBudget(root);
   const csvButton = root.querySelector('[data-estimate-csv]');
   if (csvButton) csvButton.disabled = false;
   const quantity = Number(opts.perUnit ?? opts.perM2 ?? 0);
@@ -620,6 +657,15 @@ function bindSheetActions(sheet){
   const btnCopy = sheet.querySelector('[data-copy]');
   const btnCsv = sheet.querySelector('[data-estimate-csv]');
   if (btnCsv) btnCsv.addEventListener('click', () => downloadEstimateCsv(sheet));
+  const reserveControl = sheet.querySelector('[data-reserve-rate]');
+  if (reserveControl) reserveControl.addEventListener('change', () => {
+    refreshEstimateBudget(sheet);
+    const p = new URLSearchParams(location.search);
+    const rate = budgetReserve(0,0,reserveControl.value).rate;
+    if (rate) p.set('reserve',String(rate)); else p.delete('reserve');
+    const query = p.toString();
+    history.replaceState(null,'',location.pathname+(query?'?'+query:'')+location.hash);
+  });
   const printLink = sheet.querySelector('[data-print-link]');
   const syncPrintLink = () => {
     if (printLink) printLink.textContent = location.href;
@@ -663,6 +709,11 @@ export function estimateSheet({ title, sub = '', id = 'sheet' }) {
     <span class="t-val" data-total role="status" aria-live="polite" aria-atomic="true">0 <small>PLN</small></span>
   </div>
   <div class="split" data-split></div>
+  <div class="estimate-reserve" data-reserve-panel hidden>
+    <label><strong>Rezerwa na nieprzewidziane wydatki</strong><select data-reserve-rate aria-label="Rezerwa budżetowa">${[0,5,10,15,20,25,30].map(n=>`<option value="${n}">${n}%${n===0?" — bez rezerwy":""}</option>`).join('')}</select></label>
+    <dl><div><dt>Budżet przed rezerwą</dt><dd data-reserve-subtotal>—</dd></div><div><dt>Rezerwa</dt><dd data-reserve-amount>—</dd></div><div class="estimate-reserve-total"><dt>Budżet z rezerwą</dt><dd data-reserve-total role="status" aria-live="polite">—</dd></div></dl>
+    <p>Rezerwa to własne założenie, nie cena dodatkowej usługi. Obejmuje kosztorys i wpisane koszty własne. Porównanie standardów pokazuje kwoty przed rezerwą.</p>
+  </div>
   <div class="print-estimate-detail" data-print-estimate-table></div>
   <div class="print-estimate-detail print-estimate-meta">Baza cen: ${SITE.updated} · Wyliczenie modelowe, nie oferta wykonawcy.<br>Adres kosztorysu: <span data-print-link></span></div>
   <div class="sheet-actions">
