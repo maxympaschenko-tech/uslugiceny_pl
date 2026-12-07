@@ -34,15 +34,31 @@ function calculate(calc,v,coef) {
   const level = works.levels.find(l=>l.id===(v.level || 'standard'));
   if (!level) throw new Error(calc.slug + ': brak standardu');
   const result = engine.estimate(W,lines,coef,level.k);
-  if (![result.total,result.labour,result.material].every(Number.isFinite) || result.total<=0) throw new Error(calc.slug + ': pusty lub niepoprawny kosztorys');
+  if (![result.total,result.labour,result.material].every(Number.isFinite) || result.total<0) throw new Error(calc.slug + ': pusty lub niepoprawny kosztorys');
   return result;
 }
-let checked=0, examples=0;
+let checked=0, examples=0, variants=0;
 for (const calc of CALCS.filter(c=>!c.wlasnyWynik)) {
-  const v=defaults(calc.fields(cityOptions));
+  const formHtml=calc.fields(cityOptions);
+  const v=defaults(formHtml);
+  const choices=[...formHtml.matchAll(/<select\b([^>]*)>([\s\S]*?)<\/select>/g)].map(m=>({name:attr(m[1],'name'),values:[...m[2].matchAll(/<option\b[^>]*>/g)].map(o=>attr(o[0],'value'))})).filter(s=>s.name!=='city');
   for (const city of cities) {
-    calculate(calc,{...v,city:city.slug},city.coef);
+    const standard=calculate(calc,{...v,city:city.slug},city.coef);
+    if (standard.total<=0) throw Error(calc.slug + ': pusty kosztorys domyślny');
     checked++;
+    for (const choice of choices) {
+      const results = new Map();
+      for (const value of choice.values) {
+        const result=calculate(calc,{...v,[choice.name]:value,city:city.slug},city.coef);
+        results.set(value,result.total);
+        variants++;
+      }
+      if(choice.name==='level' && !(results.get('ekonom') <= results.get('standard') && results.get('standard') <= results.get('premium'))) throw Error(calc.slug + ': nieprawidłowa kolejność standardów');
+    }
+    for (const name of Object.keys(v).filter(k=>typeof v[k]==='boolean')) {
+      calculate(calc,{...v,[name]:!v[name],city:city.slug},city.coef);
+      variants++;
+    }
     if(calc.cityExample){
       const example=calc.cityExample;
       const actual=calculate(calc,{...v,...example.params,city:city.slug},city.coef);
@@ -52,7 +68,7 @@ for (const calc of CALCS.filter(c=>!c.wlasnyWynik)) {
     }
   }
 }
-console.log('Kalkulatory OK: '+checked+' wycen domyślnych, '+examples+' zgodnych przykładów miejskich.');
+console.log('Kalkulatory OK: '+checked+' wycen domyślnych, '+examples+' zgodnych przykładów miejskich, '+variants+' wariantów formularzy.');
 
 const csvExample = engine.estimate(W,[{id:'cyklinowanie',qty:25,cm:5}],1,1);
 const csv = engine.estimateCsv(W,csvExample,{title:'Łódź',sub:'=test',updated:works.meta.updated,url:'https://uslugiceny.pl/'},125.5,'Naprawy "własne"');
@@ -66,3 +82,25 @@ if (!printed.includes('Naprawy &lt;dodatkowe&gt;') || !printed.includes('1775,50
 const withoutExtra = engine.printEstimateTable(W,csvExample,0,'Nie dodawać');
 if(withoutExtra.includes('Nie dodawać') || !withoutExtra.includes('Cyklinowanie i lakierowanie parkietu')) throw Error('Niepoprawny wydruk bez dopłat');
 console.log('Wydruk OK: pozycje, robocizna, materiały, dopłaty, suma i kodowanie HTML.');
+
+const {validNumber,readForm,restoreForm,syncUrl,bindForm}=new Function('URLSearchParams','location','history','document',calcScript+'\nreturn {validNumber,readForm,restoreForm,syncUrl,bindForm};')(URLSearchParams,
+  {search:'?area=0&city=bad&level=premium&trim=2.5&extra=1&track=test',pathname:'/kalkulator/test/',hash:'#calc'},
+  {replaceState(_a,_b,url){savedUrl=url;}},
+  {createElement(){return {setAttribute(){},hidden:true,textContent:''};}});
+let savedUrl='';
+const input=(name,value,min,max,step)=>({name,value,defaultValue:value,min,max,step,type:'number',validity:{badInput:false},setAttribute(){},removeAttribute(){}});
+const selectField=(name,value,options)=>({name,value,tagName:'SELECT',options:options.map(value=>({value,disabled:false})),setAttribute(){},removeAttribute(){}});
+const area=input('area','25','1','1000','.5'), trim=input('trim','18','0','1000','.5'), city=selectField('city','warszawa',['warszawa','krakow']), level=selectField('level','standard',['ekonom','standard','premium']), extra={name:'extra',type:'checkbox',checked:false,setAttribute(){},removeAttribute(){}};
+const fields=[area,trim,city,level,extra], listeners={};
+const form={querySelectorAll(){return fields;},appendChild(){},addEventListener(k,fn){listeners[k]=fn;}};
+if(validNumber(area,'')||validNumber(area,'0')||validNumber(area,'1.1')||validNumber(area,'1001')||validNumber(area,'NaN')||!validNumber(area,'1.5')||!validNumber(trim,'')) throw Error('Błędna walidacja liczb');
+let runs=0, last={};
+bindForm(form,()=>{runs++;last=readForm(form);});
+if(last.area!==25||last.city!=='warszawa'||last.level!=='premium'||last.trim!==2.5||last.extra!==true||!savedUrl.includes('track=test')||!savedUrl.includes('area=25')||!savedUrl.endsWith('#calc')) throw Error('Błędne odtwarzanie adresu');
+area.value='';listeners.input();
+if(runs!==1||last.area!==25) throw Error('Pusta wymagana ilość zmienia kosztorys');
+listeners.focusout({target:area});
+if(area.value!=='25'||runs!==2) throw Error('Nie przywrócono ostatniej poprawnej ilości');
+area.value='30';listeners.input();
+if(last.area!==30||!savedUrl.includes('area=30')) throw Error('Nie zapisano aktualnej ilości');
+console.log('Walidacja OK: puste pola, zakres, krok, błędne parametry URL, przywracanie i zapis.');
