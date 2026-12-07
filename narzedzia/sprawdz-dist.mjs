@@ -130,6 +130,9 @@ html('uslugi/stolarka-i-wykonczenia/index.html', [['/kalkulator/montaz-drzwi/', 
 html('uslugi/okna-i-drzwi/index.html', [['/kalkulator/montaz-drzwi/', 'kalkulatora drzwi']]);
 html('okna-i-drzwi/montaz-drzwi-zewnetrznych/warszawa/index.html', [['/kalkulator/montaz-drzwi/?city=warszawa&amp;wewn=0', 'kalkulatora drzwi zewnętrznych']]);
 html('kalkulator/cyklinowanie-parkietu/index.html', [
+  ['id="level-comparison"', 'porównania standardów'],
+  ['data-level-cards', 'kart standardów'],
+  ['drawLevelComparison(comparison', 'aktualizacji porównania'],
   ['data-estimate-csv', 'eksportu kosztorysu CSV'],
   ['data-print-estimate-table', 'szczegółowego wydruku'],
   ['data-print-link', 'adresu kosztorysu na wydruku'],
