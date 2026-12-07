@@ -285,6 +285,13 @@ for (const path of ['kalkulator/remont-mieszkania/index.html', 'kalkulator/lazie
     ['drawLevelComparison(comparison, W, L, coef, level.id, 0, cityName)', 'aktualizacji porównania'],
   ]);
 }
+html('moje-kosztorysy/index.html', [
+  ['noindex, follow','prywatnego widoku bez indeksowania'],
+  ['data-saved-overview-list','listy zapisów'],
+  ['data-saved-sort','sortowania'],
+  ['bindSavedOverview(', 'obsługi zapisów'],
+]);
+html('kalkulatory/index.html', [['/moje-kosztorysy/','odnośnika do zapisanych kosztorysów']]);
 const calculatorSlugs = [...new Set(['remont-mieszkania', 'lazienka', 'wylewka', ...CALCS.map(calc => calc.slug)])];
 for (const slug of calculatorSlugs) html('kalkulator/' + slug + '/index.html', slug === 'materialy' ? [] : [
   ['data-reserve-rate', 'wyboru rezerwy'],
