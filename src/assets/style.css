@@ -1262,3 +1262,21 @@ details > .board-wrap, details .board-wrap { width: 100%; }
 .estimate-reserve-total{border-top:1px solid var(--line);font-size:1rem;font-weight:700;padding-top:.6rem!important}
 .estimate-reserve p{font-size:.75rem;color:var(--ink-soft);margin:0}
 @media print{.estimate-reserve{display:none!important}}
+
+/* Saved estimates stay on the user's device. */
+.saved-estimates[hidden]{display:none!important}
+.saved-estimates{padding:1rem 0 0;margin-top:1rem;border-top:1px solid var(--line)}
+.saved-estimates h2{font-size:1.1rem;margin:0 0 .4rem}
+.saved-estimates p{font-size:.78rem;color:var(--ink-soft);margin:.35rem 0;overflow-wrap:anywhere}
+.saved-estimates [data-save-estimate]{width:100%;background:var(--ink);color:white;border:1px solid var(--ink);border-radius:9px;padding:.7rem;font:inherit;cursor:pointer}
+.saved-estimate-list{display:grid;gap:.65rem;margin-top:.65rem}
+.saved-estimate-card{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:.7rem;min-width:0}
+.saved-estimate-card h3{font-size:.95rem;margin:0;overflow-wrap:anywhere}
+.saved-estimate-card>strong{font-size:1.15rem;font-variant-numeric:tabular-nums}
+.saved-estimate-card dl{font-size:.78rem;margin:.4rem 0}
+.saved-estimate-card dl div{display:flex;justify-content:space-between;gap:.5rem}
+.saved-estimate-card dd{margin:0;text-align:right}
+.saved-estimate-actions{display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-size:.82rem;flex-wrap:wrap}
+.saved-estimate-actions button{border:1px solid var(--line);background:white;color:var(--ink);border-radius:6px;padding:.4rem .6rem;font:inherit;cursor:pointer}
+.saved-estimates :focus-visible{outline:3px solid var(--signal-d);outline-offset:2px}
+@media print{.saved-estimates{display:none!important}}
