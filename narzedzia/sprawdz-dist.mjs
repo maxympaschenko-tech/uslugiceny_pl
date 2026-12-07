@@ -289,6 +289,8 @@ const calculatorSlugs = [...new Set(['remont-mieszkania', 'lazienka', 'wylewka',
 for (const slug of calculatorSlugs) html('kalkulator/' + slug + '/index.html', slug === 'materialy' ? [] : [
   ['data-reserve-rate', 'wyboru rezerwy'],
   ['data-reserve-total', 'budżetu z rezerwą'],
+  ['data-saved-estimates', 'lokalnych zapisów'],
+  ['data-save-estimate', 'przycisku zapisu kosztorysu'],
 ]);
 exists('assets/kalkulator.js');
 if (existsSync(join(root, 'assets/kalkulator.js'))) scriptCheck(readFileSync(join(root, 'assets/kalkulator.js'), 'utf8'), 'assets/kalkulator.js');
