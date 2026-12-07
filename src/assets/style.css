@@ -1250,3 +1250,15 @@ details > .board-wrap, details .board-wrap { width: 100%; }
 .level-comparison-card button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
 .level-comparison-card button:focus-visible{outline:3px solid var(--signal-d);outline-offset:2px}
 @media(max-width:680px){.level-comparison-grid{grid-template-columns:1fr}.level-comparison-card{padding:.9rem}}
+
+/* Optional contingency budget, separate from the estimate itself. */
+.estimate-reserve[hidden]{display:none!important}
+.estimate-reserve{border:1px solid var(--line);border-radius:var(--r-s);padding:.85rem;margin-top:1rem;background:var(--surface)}
+.estimate-reserve label{display:grid;gap:.5rem;font-size:.88rem}
+.estimate-reserve select{width:100%;padding:.65rem;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:#fff;font:inherit}
+.estimate-reserve dl{margin:.7rem 0;font-size:.84rem}
+.estimate-reserve dl div{display:flex;justify-content:space-between;gap:.6rem;padding:.25rem 0}
+.estimate-reserve dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.estimate-reserve-total{border-top:1px solid var(--line);font-size:1rem;font-weight:700;padding-top:.6rem!important}
+.estimate-reserve p{font-size:.75rem;color:var(--ink-soft);margin:0}
+@media print{.estimate-reserve{display:none!important}}
