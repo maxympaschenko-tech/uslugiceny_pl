@@ -1287,6 +1287,37 @@ const GRUPY = [
   },
 ];
 
+const CALC_SEARCH_ALIASES = {
+  "remont-mieszkania": "generalny remont mieszkania domu budżet",
+  "wykonczenie-pod-klucz": "stan deweloperski nowe mieszkanie pod klucz",
+  "poddasze": "adaptacja strychu skosy",
+  "pokoj": "remont pokoju salon sypialnia",
+  "materialy": "ile farby kleju worków paneli zapas",
+  "lazienka": "łazienka prysznic wanna wc",
+  "kuchnia": "remont kuchni",
+  "malowanie": "malarz farba malowanie ścian sufitu",
+  "zabudowa-gk": "gips karton g-k gk karton gips sufit podwieszany ścianka działowa",
+  "gladzie-i-tynki": "szpachlowanie gładź tynk",
+  "plytki": "glazura gres kafelki glazurnik",
+  "demontaz-i-wywoz-gruzu": "rozbiórka kontener gruz skuwanie",
+  "cyklinowanie-parkietu": "parkiet szlifowanie lakierowanie renowacja podłogi",
+  "panele-podlogowe": "podłoga panele deski parkiet listwy",
+  "instalacja-elektryczna": "elektryk elektryka gniazdka punkty rozdzielnica",
+  "instalacja-wod-kan": "hydraulik woda kanalizacja wod kan",
+  "wylewka": "posadzka jastrych anhydryt cement",
+  "montaz-drzwi": "stolarz drzwi ościeżnica",
+  "wymiana-okien": "okna stolarka ciepły montaż",
+  "ocieplenie-elewacji": "termomodernizacja styropian wełna fasada",
+  "dach": "dekarz dachówka blacha rynny",
+  "kostka-brukowa": "brukarz podjazd chodnik kostka",
+  "ogrodzenie": "płot brama furtka",
+  "taras": "legary deski wpc kompozyt drewno",
+  "balkon": "hydroizolacja balkon balustrada",
+  "fotowoltaika": "pv panele słoneczne instalacja solarna magazyn energii",
+  "modernizacja-ogrzewania": "pompa ciepła kocioł gazowy grzejniki co ogrzewanie",
+  "klimatyzacja": "klimatyzator wentylacja rekuperacja split"
+};
+
 export function kalkulatoryIndexPage() {
   const ile = GRUPY.reduce((s, g) => s + g.poz.length, 0);
   return layout({
@@ -1299,16 +1330,68 @@ export function kalkulatoryIndexPage() {
   <p class="eyebrow">${ile} kalkulatorów</p>
   <h1>Kalkulatory kosztorysu</h1>
   <p class="lede">Każdy liczy pozycja po pozycji, z podziałem na robociznę i materiał, i przelicza wynik na wybrane miasto. Kosztorys można wydrukować albo wysłać linkiem, bo parametry zapisują się w adresie strony.</p>
-  ${GRUPY.map((g) => `
+  <div class="guide-filter-wrap calc-filter-wrap" id="calc-filter-controls" role="search" hidden>
+    <label for="calc-filter"><strong>Znajdź kalkulator</strong></label>
+    <input type="search" id="calc-filter" placeholder="Np. elektryk, pompa ciepła, sufit GK" autocomplete="off" aria-controls="calc-list">
+    <label for="calc-category">Kategoria</label>
+    <div class="calc-filter-actions">
+      <select id="calc-category" aria-controls="calc-list"><option value="">Wszystkie kategorie</option>${GRUPY.map((g,i)=>`<option value="${i}">${g.nazwa}</option>`).join('')}</select>
+      <button type="button" id="calc-reset">Wyczyść filtry</button>
+    </div>
+    <p class="guide-search-status" id="calc-filter-status" role="status" aria-live="polite">Wszystkie ${ile} kalkulatorów</p>
+  </div>
+  <div id="calc-list">
+  ${GRUPY.map((g, i) => `
+  <section class="calc-index-group" data-calc-group="${i}">
   <h2 style="margin-top:2rem">${g.nazwa}</h2>
   <p class="section-note">${g.opis}</p>
   <div class="cards">
-    ${g.poz.map(([slug, tytul, opis]) => `<div class="card"><h3><a href="${R}kalkulator/${slug}/">${tytul}</a></h3><p>${opis}</p></div>`).join('')}
-  </div>`).join('')}
+    ${g.poz.map(([slug, tytul, opis]) => `<article class="card" data-calc-card data-search="${CALC_SEARCH_ALIASES[slug] || ''}"><h3><a href="${R}kalkulator/${slug}/">${tytul}</a></h3><p>${opis}</p></article>`).join('')}
+  </div></section>`).join('')}
+  </div>
 
   <h2 style="margin-top:2.2rem">Nie wiesz, od którego zacząć?</h2>
   <p class="section-note">Jeśli szukasz kwoty na już, szybciej trafisz do <a href="${R}">gotowych wyliczeń</a> dla typowych metraży. Jeśli masz już wycenę od ekipy, sprawdź ją w <a href="${R}sprawdz-oferte/">narzędziu do oceny oferty</a>. A jeśli dopiero planujesz zakres, zacznij od <a href="${R}poradnik/">poradników o kolejności prac</a>.</p>
 </div></section>`,
+    script: `(function(){
+  const controls = document.getElementById('calc-filter-controls');
+  const input = document.getElementById('calc-filter');
+  const category = document.getElementById('calc-category');
+  const reset = document.getElementById('calc-reset');
+  const status = document.getElementById('calc-filter-status');
+  const list = document.getElementById('calc-list');
+  if (!controls || !input || !category || !reset || !status || !list) return;
+  const normalize = s => String(s).toLocaleLowerCase('pl-PL').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/ł/g,'l').replace(/[^a-z0-9]+/g,' ').trim();
+  const groups = Array.from(list.querySelectorAll('[data-calc-group]')).map(group => ({
+    group,
+    id: group.dataset.calcGroup,
+    title: normalize(group.querySelector('h2').textContent),
+    cards: Array.from(group.querySelectorAll('[data-calc-card]')).map(card => ({
+      card, text: normalize(card.textContent + ' ' + card.dataset.search)
+    }))
+  }));
+  function filter(){
+    const tokens = normalize(input.value).split(' ').filter(Boolean);
+    let count = 0;
+    for (const g of groups) {
+      let n = 0;
+      for (const item of g.cards) {
+        const show = (!category.value || category.value === g.id) && tokens.every(t => (item.text + ' ' + g.title).includes(t));
+        item.card.hidden = !show;
+        if (show) n++;
+      }
+      g.group.hidden = n === 0;
+      count += n;
+    }
+    status.textContent = count ? 'Liczba wyników: ' + count : 'Brak wyników. Zmień zapytanie lub kategorię.';
+    reset.disabled = !input.value && !category.value;
+  }
+  input.addEventListener('input', filter);
+  category.addEventListener('change', filter);
+  reset.addEventListener('click', () => { input.value = ''; category.value = ''; filter(); input.focus(); });
+  controls.hidden = false;
+  filter();
+})();`,
   });
 }
 
