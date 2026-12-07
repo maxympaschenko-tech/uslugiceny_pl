@@ -4,7 +4,7 @@ import { dirname, join, relative } from 'node:path';
 import cities from './src/data/cities.json' with { type: 'json' };
 import worksFile from './src/data/works.json' with { type: 'json' };
 import { SITE } from './src/config.mjs';
-import { layout, estimateSheet, calcScript, field, select, check, money, tytul, odmien, ustawWersjeStylow, ustawWersjeSkryptu } from './src/templates.mjs';
+import { layout, estimateSheet, levelComparisonPanel, calcScript, field, select, check, money, tytul, odmien, ustawWersjeStylow, ustawWersjeSkryptu } from './src/templates.mjs';
 import { servicePage, serviceCityPage, categoryPage, servicesIndex, slugify } from './src/pages-service.mjs';
 import { CALCS, calcPage, kalkulatoryIndexPage } from './src/pages-calc.mjs';
 import { ikona } from './src/icons.mjs';
@@ -529,6 +529,7 @@ await write(
     </div>
     <div class="sticky-sheet">${estimateSheet({ title: 'Mieszkanie', sub: '' })}</div>
   </div>
+  ${levelComparisonPanel()}
 
   <h2 style="margin-top:2.2rem">Co obejmuje typowy zakres</h2>
   <p class="section-note">Wyliczenie zakłada pełny remont: demontaże i wywóz gruzu, tynki i gładzie, wylewkę, panele, płytki w strefach mokrych, instalację elektryczną, biały montaż, drzwi i sprzątanie. Nie obejmuje mebli, sprzętu, armatury ani opraw oświetleniowych, bo te kupuje inwestor i ich koszt zależy wyłącznie od wybranych modeli.</p>
@@ -545,6 +546,8 @@ const SCOPE = ${JSON.stringify(standardScope)};
 (function(){
   const f = document.getElementById('calc');
   const sheet = document.getElementById('sheet');
+  const comparison = document.getElementById('level-comparison');
+  if (comparison) bindLevelComparison(comparison, f);
   bindForm(f, () => {
     const v = readForm(f);
     const a = v.area || 0;
@@ -559,6 +562,7 @@ const SCOPE = ${JSON.stringify(standardScope)};
       L.push({ id, qty: Math.round(qty * 100) / 100, cm: 5 });
     }
     const est = estimate(W, L, coef, level.k);
+    if (comparison) drawLevelComparison(comparison, W, L, coef, level.id, 0, cityName);
     drawEstimate(sheet, W, est, { perM2: a });
     sheet.querySelector('[data-sheet-title]').textContent = cityName + ', ' + F(a) + ' m²';
     sheet.querySelector('[data-sheet-sub]').textContent = 'standard ' + level.name.toLowerCase();
@@ -615,6 +619,7 @@ await write(
     </div>
     <div class="sticky-sheet">${estimateSheet({ title: 'Łazienka', sub: '' })}</div>
   </div>
+  ${levelComparisonPanel()}
 
   <h2 style="margin-top:2.2rem">Co najczęściej wypada z wyceny</h2>
   <p class="section-note">Przeróbki instalacji. Przesunięcie WC albo prysznica o metr wygląda niewinnie na rysunku, a oznacza nowe podejście kanalizacyjne z zachowaniem spadku, czyli pozycję droższą niż cały biały montaż. Drugi klasyk to zabudowa pionu z rewizją, o której pamięta się dopiero, gdy trzeba dostać się do zaworu.</p>
@@ -630,6 +635,8 @@ const CITIES = ${CITY_MAP};
 (function(){
   const f = document.getElementById('calc');
   const sheet = document.getElementById('sheet');
+  const comparison = document.getElementById('level-comparison');
+  if (comparison) bindLevelComparison(comparison, f);
   bindForm(f, () => {
     const v = readForm(f);
     const floor = (v.len || 0) * (v.wid || 0);
@@ -655,6 +662,7 @@ const CITIES = ${CITY_MAP};
     if (v.grzejnik) add('grzejnik', 1);
     if (v.punkty) add('punkt_elektryczny', v.punkty_qty || 0);
     const est = estimate(W, L, coef, level.k);
+    if (comparison) drawLevelComparison(comparison, W, L, coef, level.id, 0, cityName);
     drawEstimate(sheet, W, est, { perM2: floor });
     sheet.querySelector('[data-sheet-title]').textContent = cityName + ', ' + F(Math.round(floor * 10) / 10) + ' m²';
     sheet.querySelector('[data-sheet-sub]').textContent = F(Math.round(wall)) + ' m² płytek na ścianach · standard ' + level.name.toLowerCase();
