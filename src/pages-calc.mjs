@@ -1214,7 +1214,7 @@ const CITIES = ${CITY_MAP};
     const add = (id, qty) => L.push({ id, qty: Math.round(qty * 100) / 100, cm: 5 });
     ${c.logic}
     const est = estimate(W, L, coef, level.k);
-    drawEstimate(sheet, W, est, { perUnit: window.__area, unit: ${JSON.stringify(c.priceUnit || 'm²')} });
+    drawEstimate(sheet, W, est, { perUnit: window.__area, unit: ${JSON.stringify(c.priceUnit || 'm²')}, extra: ${c.manualBudget ? 'Math.max(0, v.equipment || 0)' : '0'}, extraLabel: ${JSON.stringify(c.manualBudgetLabels?.extra || 'Zakup urządzeń (własna kwota)')} });
     ${c.manualBudget ? `const budget = document.getElementById('manual-budget');
     const equipment = Math.max(0, v.equipment || 0);
     budget.querySelector('[data-installation-total]').textContent = F(R(est.total)) + ' zł';
