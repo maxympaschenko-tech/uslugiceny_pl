@@ -1324,6 +1324,29 @@ const CALC_SEARCH_ALIASES = {
   "klimatyzacja": "klimatyzator wentylacja rekuperacja split"
 };
 
+export function savedEstimatesPage() {
+  return layout({
+    title: 'Moje kosztorysy — zapisane warianty remontu',
+    description: 'Zobacz i porównaj kosztorysy zapisane lokalnie w swojej przeglądarce.',
+    path: '/moje-kosztorysy/',
+    breadcrumb: [{name:'Cennik',path:'/'},{name:'Kalkulatory',path:'/kalkulatory/'},{name:'Moje kosztorysy'}],
+    body: `
+<section><div class="wrap">
+  <h1>Moje kosztorysy</h1>
+  <p class="lede">Porównaj zapisane budżety remontowe, otwórz wybrany wariant i przelicz go według aktualnej bazy cen.</p>
+  <p class="section-note">Zapisy są przechowywane tylko w tej przeglądarce. Nie są kontem ani ofertą wykonawcy. Kwoty na kartach pochodzą z dnia zapisu; różne zakresy i daty nie są bezpośrednio porównywalne.</p>
+  <p><a href="${R}kalkulatory/">Wybierz kalkulator i zapisz nową wycenę</a></p>
+  <div id="saved-overview" hidden>
+    <div class="guide-filter-wrap"><label for="saved-sort">Kolejność kosztorysów</label><div class="calc-filter-actions"><select id="saved-sort" data-saved-sort><option value="recent">Ostatnio zapisane</option><option value="low">Od najniższego budżetu</option><option value="high">Od najwyższego budżetu</option></select></div><p role="status" aria-live="polite" data-saved-overview-status class="guide-search-status"></p></div>
+    <div class="saved-overview-legend"><span class="saved-bar-labour">Robocizna</span><span class="saved-bar-material">Materiały</span><span class="saved-bar-extra">Koszty własne</span><span class="saved-bar-reserve">Rezerwa</span></div>
+    <div class="saved-overview-grid" data-saved-overview-list></div>
+  </div>
+  <noscript><p>Włącz JavaScript, aby odczytać kosztorysy zapisane w przeglądarce.</p></noscript>
+</div></section>`,
+    script: `bindSavedOverview(document.getElementById('saved-overview'));`
+  });
+}
+
 export function kalkulatoryIndexPage() {
   const ile = GRUPY.reduce((s, g) => s + g.poz.length, 0);
   return layout({
@@ -1336,6 +1359,7 @@ export function kalkulatoryIndexPage() {
   <p class="eyebrow">${ile} kalkulatorów</p>
   <h1>Kalkulatory kosztorysu</h1>
   <p class="lede">Każdy liczy pozycja po pozycji, z podziałem na robociznę i materiał, i przelicza wynik na wybrane miasto. Kosztorys można wydrukować albo wysłać linkiem, bo parametry zapisują się w adresie strony.</p>
+  <p class="section-note"><a href="${R}moje-kosztorysy/"><strong>Moje kosztorysy — porównaj zapisane warianty</strong></a></p>
   <div class="guide-filter-wrap calc-filter-wrap" id="calc-filter-controls" role="search" hidden>
     <label for="calc-filter"><strong>Znajdź kalkulator</strong></label>
     <input type="search" id="calc-filter" placeholder="Np. elektryk, pompa ciepła, sufit GK" autocomplete="off" aria-controls="calc-list">
