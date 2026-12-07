@@ -374,9 +374,30 @@ function downloadEstimateCsv(sheet){
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function printEstimateTable(W, est, extra, extraLabel){
+  const escape = v => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const number = n => new Intl.NumberFormat('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
+  const cells = values => '<tr>' + values.map((v,i)=>'<td'+(i>0?' class="num"':'')+'>'+escape(v)+'</td>').join('') + '</tr>';
+  let rows = '';
+  for (const cat of W.categories) {
+    const lines = est.lines.filter(l => l.cat === cat.id);
+    if (!lines.length) continue;
+    rows += '<tr class="print-estimate-category"><th colspan="5" scope="colgroup">' + escape(cat.name) + '</th></tr>';
+    for (const l of lines) rows += cells([l.name,F(l.qty)+' '+l.unit,number(l.labour),number(l.material),number(l.labour+l.material)]);
+  }
+  if (extra > 0) rows += cells([extraLabel,'—','—','—',number(extra)]);
+  if (!rows) rows = '<tr><td colspan="5">Brak wycenionych pozycji.</td></tr>';
+  return '<table class="print-estimate-table"><thead><tr><th scope="col">Pozycja</th><th scope="col">Ilość</th><th scope="col">Robocizna</th><th scope="col">Materiały</th><th scope="col">Razem (PLN)</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><th colspan="2" scope="row">Łączny budżet (PLN)</th><td class="num">'+number(est.labour)+'</td><td class="num">'+number(est.material)+'</td><td class="num">'+number(est.total+extra)+'</td></tr></tfoot></table><p class="print-estimate-note">Kwoty w PLN, zaokrąglone do groszy. Suma liczona z niezaokrąglonych wartości; pozycje własne nie wchodzą do kolumn robocizny ani materiałów.</p>';
+}
+
 function drawEstimate(root, W, est, opts){
   opts = opts || {};
   estimateSnapshots.set(root, {W, est, extra:Math.max(0,Number(opts.extra)||0), extraLabel:opts.extraLabel || 'Dodatkowe koszty'});
+  const printTable = root.querySelector('[data-print-estimate-table]');
+  if (printTable) {
+    printTable.innerHTML = printEstimateTable(W,est,Math.max(0,Number(opts.extra)||0),opts.extraLabel || 'Dodatkowe koszty');
+    root.classList.add('has-print-estimate-table');
+  }
   const csvButton = root.querySelector('[data-estimate-csv]');
   if (csvButton) csvButton.disabled = false;
   const quantity = Number(opts.perUnit ?? opts.perM2 ?? 0);
@@ -557,7 +578,12 @@ function bindSheetActions(sheet){
   const btnCopy = sheet.querySelector('[data-copy]');
   const btnCsv = sheet.querySelector('[data-estimate-csv]');
   if (btnCsv) btnCsv.addEventListener('click', () => downloadEstimateCsv(sheet));
-  if (btnPrint) btnPrint.addEventListener('click', () => window.print());
+  const printLink = sheet.querySelector('[data-print-link]');
+  const syncPrintLink = () => {
+    if (printLink) printLink.textContent = location.href;
+  };
+  if (printLink) window.addEventListener('beforeprint', syncPrintLink);
+  if (btnPrint) btnPrint.addEventListener('click', () => { syncPrintLink(); window.print(); });
   if (btnCopy) btnCopy.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(location.href);
@@ -586,6 +612,8 @@ export function estimateSheet({ title, sub = '', id = 'sheet' }) {
     <span class="t-val" data-total role="status" aria-live="polite" aria-atomic="true">0 <small>PLN</small></span>
   </div>
   <div class="split" data-split></div>
+  <div class="print-estimate-detail" data-print-estimate-table></div>
+  <div class="print-estimate-detail print-estimate-meta">Baza cen: ${SITE.updated} · Wyliczenie modelowe, nie oferta wykonawcy.<br>Adres kosztorysu: <span data-print-link></span></div>
   <div class="sheet-actions">
     <button type="button" data-print>Drukuj lub zapisz PDF</button>
     <button type="button" data-copy>Kopiuj link do wyceny</button>
