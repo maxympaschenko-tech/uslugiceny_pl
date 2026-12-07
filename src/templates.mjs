@@ -330,8 +330,55 @@ function estimate(W, lines, coef, levelK){
   return { lines: out, labour, material, total: labour + material };
 }
 
+const estimateSnapshots = new WeakMap();
+function estimateCsv(W, est, meta = {}, extra = 0, extraLabel = 'Dodatkowe koszty'){
+  const number = n => Number(n).toFixed(2).replace('.', ',');
+  const cell = value => {
+    let s = String(value ?? '');
+    // Tekst nie może stać się formułą po otwarciu w arkuszu.
+    if (/^[\\s]*[=+@-]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  };
+  const rows = [
+    ['Typ','Kategoria','Pozycja','Ilość','Jednostka','Robocizna (PLN)','Materiały (PLN)','Koszty własne (PLN)','Razem (PLN)'],
+    ['Informacja','','Miasto / kosztorys: ' + (meta.title || '')],
+    ['Informacja','','Parametry: ' + (meta.sub || '')],
+    ['Informacja','','Baza cen: ' + (meta.updated || '')],
+    ['Informacja','','Model orientacyjny, nie oferta wykonawcy'],
+    ['Informacja','','Adres: ' + (meta.url || '')],
+  ];
+  for (const l of est.lines) {
+    const category = W.categories.find(c => c.id === l.cat)?.name || l.cat;
+    rows.push(['Pozycja',category,l.name,number(l.qty),l.unit,number(l.labour),number(l.material),number(0),number(l.labour + l.material)]);
+  }
+  if (extra > 0) rows.push(['Pozycja','Własna wycena',extraLabel,'','',number(0),number(0),number(extra),number(extra)]);
+  rows.push(['Podsumowanie','','Łącznie','','',number(est.labour),number(est.material),number(extra),number(est.total + extra)]);
+  return '\\uFEFF' + rows.map(row => Array.from({length:9}, (_,i)=>cell(row[i])).join(';')).join('\\r\\n') + '\\r\\n';
+}
+function downloadEstimateCsv(sheet){
+  const state = estimateSnapshots.get(sheet);
+  if (!state) return;
+  const csv = estimateCsv(state.W,state.est,{
+    title:sheet.querySelector('[data-sheet-title]')?.textContent,
+    sub:sheet.querySelector('[data-sheet-sub]')?.textContent,
+    updated:sheet.dataset.priceUpdated,
+    url:location.href
+  },state.extra,state.extraLabel);
+  const url = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'kosztorys-uslugiceny.csv';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function drawEstimate(root, W, est, opts){
   opts = opts || {};
+  estimateSnapshots.set(root, {W, est, extra:Math.max(0,Number(opts.extra)||0), extraLabel:opts.extraLabel || 'Dodatkowe koszty'});
+  const csvButton = root.querySelector('[data-estimate-csv]');
+  if (csvButton) csvButton.disabled = false;
   const quantity = Number(opts.perUnit ?? opts.perM2 ?? 0);
   const unit = opts.unit || 'm²';
   let html = '';
@@ -508,6 +555,8 @@ function bindForm(form, run){
 function bindSheetActions(sheet){
   const btnPrint = sheet.querySelector('[data-print]');
   const btnCopy = sheet.querySelector('[data-copy]');
+  const btnCsv = sheet.querySelector('[data-estimate-csv]');
+  if (btnCsv) btnCsv.addEventListener('click', () => downloadEstimateCsv(sheet));
   if (btnPrint) btnPrint.addEventListener('click', () => window.print());
   if (btnCopy) btnCopy.addEventListener('click', async () => {
     try {
@@ -525,7 +574,7 @@ function bindSheetActions(sheet){
 /* ---------- blankiet kosztorysu ---------- */
 
 export function estimateSheet({ title, sub = '', id = 'sheet' }) {
-  return `<div class="receipt" id="${id}">
+  return `<div class="receipt" id="${id}" data-price-updated="${SITE.updated}">
   <div class="receipt-head">
     Kosztorys
     <strong data-sheet-title>${title}</strong>
@@ -540,6 +589,7 @@ export function estimateSheet({ title, sub = '', id = 'sheet' }) {
   <div class="sheet-actions">
     <button type="button" data-print>Drukuj lub zapisz PDF</button>
     <button type="button" data-copy>Kopiuj link do wyceny</button>
+    <button type="button" data-estimate-csv disabled>Pobierz kosztorys CSV</button>
   </div>
   <p class="receipt-foot">Zakres i wariant materiałów wynikają z parametrów kalkulatora. Ekipa może podzielić robociznę i materiał inaczej. Link zawiera wpisane parametry, więc możesz wysłać to wyliczenie wykonawcy.</p>
 </div>`;
