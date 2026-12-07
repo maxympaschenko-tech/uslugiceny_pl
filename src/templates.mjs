@@ -61,7 +61,7 @@ export function layout({ title, description, path, body, jsonLd = null, script =
   const R = SITE.root;
   const social = obrazDlaSciezki(path);
   // Wersja testowa w Hostinger: zadna strona nie moze trafic do indeksu.
-  const indexable = process.env.SITE_PREVIEW !== '1' && path !== '/404.html' && path !== '/szukaj/';
+  const indexable = process.env.SITE_PREVIEW !== '1' && path !== '/404.html' && path !== '/szukaj/' && path !== '/moje-kosztorysy/';
   const crumbs = breadcrumb?.map((item) => ({ ...item, path: item.path || path }));
   const inServices = path.startsWith('/uslugi/') || crumbs?.some((item) => item.path.startsWith('/uslugi/'));
   const pageClass = path === '/' ? 'home' : path.startsWith('/kalkulator/') ? 'page-inner page-calculator' : 'page-inner';
@@ -680,6 +680,42 @@ function savedEstimateHref(form, pathname, reserveRate){
   if(reserveRate) params.set('reserve',String(reserveRate));
   return pathname+'?'+params.toString();
 }
+function savedComparisonRows(items, sort = 'recent'){
+  const result = items.filter(validSavedEstimate).slice(0,SAVED_ESTIMATE_LIMIT);
+  if(sort==='low') result.sort((a,b)=>a.total-b.total);
+  if(sort==='high') result.sort((a,b)=>b.total-a.total);
+  return result;
+}
+function bindSavedOverview(root){
+  const list=root.querySelector('[data-saved-overview-list]');
+  const sort=root.querySelector('[data-saved-sort]');
+  const status=root.querySelector('[data-saved-overview-status]');
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const money=n=>F(R(n))+' zł';
+  function render(){
+    let items;
+    try{items=savedComparisonRows(readSavedEstimates(window.localStorage),sort.value);}
+    catch(e){list.innerHTML='';status.textContent='Nie można odczytać zapisów w tej przeglądarce.';return;}
+    status.textContent='Zapisane kosztorysy: '+items.length+' / '+SAVED_ESTIMATE_LIMIT;
+    if(!items.length){list.innerHTML='<p class="section-note">Nie masz zapisanych kosztorysów. Otwórz kalkulator i wybierz „Zapisz ten kosztorys”.</p>';return;}
+    const max=Math.max(1,...items.map(x=>x.total));
+    list.innerHTML=items.map(item=>'<article class="saved-overview-card"><div><h3>'+esc(item.name)+'</h3><p>'+esc(item.title)+' · '+esc(item.sub)+'</p><p class="saved-overview-date">Zapis: '+esc(item.savedAt.slice(0,10))+' · baza cen: '+esc(item.updated)+'</p></div><strong class="saved-overview-total">'+money(item.total)+'</strong><div class="saved-overview-bar" aria-hidden="true">'+['labour','material','extra','reserve'].map(k=>'<span class="saved-bar-'+k+'" style="width:'+item[k]/max*100+'%"></span>').join('')+'</div><dl>'+[['Robocizna','labour'],['Materiały','material'],['Koszty własne','extra'],['Rezerwa','reserve']].map(([label,key])=>'<div><dt>'+label+'</dt><dd>'+money(item[key])+'</dd></div>').join('')+'</dl><div class="saved-estimate-actions"><a href="'+esc(item.href)+'">Otwórz i przelicz</a><button type="button" data-remove-overview="'+esc(item.href)+'">Usuń</button></div></article>').join('');
+  }
+  sort.addEventListener('change',render);
+  list.addEventListener('click',e=>{
+    const button=e.target.closest('[data-remove-overview]');
+    if(!button||!list.contains(button))return;
+    try{
+      const items=readSavedEstimates(window.localStorage).filter(item=>item.href!==button.dataset.removeOverview);
+      window.localStorage.setItem(SAVED_ESTIMATE_KEY,JSON.stringify(items));
+      render();
+    }catch(e){status.textContent='Nie udało się usunąć zapisu.';}
+  });
+  window.addEventListener('storage',e=>{if(e.key===SAVED_ESTIMATE_KEY||e.key===null)render();});
+  root.hidden=false;
+  render();
+}
+
 function bindSavedEstimates(sheet){
   const panel = sheet.querySelector('[data-saved-estimates]');
   if(!panel) return;
@@ -805,6 +841,7 @@ export function estimateSheet({ title, sub = '', id = 'sheet' }) {
   </div>
   <section class="saved-estimates" data-saved-estimates hidden aria-label="Moje kosztorysy">
     <h2>Moje kosztorysy</h2>
+    <p><a href="${SITE.root}moje-kosztorysy/">Porównaj wszystkie zapisane kosztorysy</a></p>
     <p>Zachowaj do 12 ostatnich wariantów tylko w tej przeglądarce, bez konta. Zapisane kwoty to stan z dnia zapisu; otwarcie przelicza je według aktualnej bazy.</p>
     <button type="button" data-save-estimate>Zapisz ten kosztorys</button>
     <p data-saved-status role="status" aria-live="polite"></p>
