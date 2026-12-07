@@ -639,6 +639,15 @@ function bindSheetActions(sheet){
 }
 `;
 
+export function levelComparisonPanel({ ownCosts = false } = {}) {
+  return `<section class="calc-level-compare" id="level-comparison" hidden aria-labelledby="level-comparison-title">
+    <h2 id="level-comparison-title">Porównaj standardy cenowe</h2>
+    <p class="section-note">Ten sam zakres, ilości i miasto. Zmieniamy tylko współczynniki cenowe modelu; nie dobieramy innych produktów ani technologii. ${ownCosts ? 'Wpisane koszty własne są identyczne w każdym wariancie.' : ''}</p>
+    <div class="level-comparison-grid" data-level-cards></div>
+    <p class="guide-search-status" data-level-status role="status" aria-live="polite"></p>
+  </section>`;
+}
+
 /* ---------- blankiet kosztorysu ---------- */
 
 export function estimateSheet({ title, sub = '', id = 'sheet' }) {
