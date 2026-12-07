@@ -468,7 +468,7 @@ function bindSort(table){
 // Link do wyceny jest danymi od użytkownika. Wartości muszą odpowiadać
 // tym samym ograniczeniom co pola, zanim trafią do silnika kosztorysu.
 function validNumber(el, raw){
-  if (raw === '') return true;
+  if (raw === '') return validNumber(el, '0');
   if (!/^-?(?:[0-9]+|[0-9]*[.][0-9]+)(?:e[+-]?[0-9]+)?$/i.test(raw)) return false;
   const n = Number(raw);
   if (!Number.isFinite(n) || n < 0 || n > Number.MAX_SAFE_INTEGER) return false;
@@ -571,7 +571,13 @@ function bindForm(form, run){
     if (fields.includes(event.target) && !validField(event.target)) finishEdit(event);
   });
   form.addEventListener('submit', event => { event.preventDefault(); finishEdit(event); });
-  if (validate()) run();
+  if (validate()) {
+    run();
+    // Napraw nieprawidłowe parametry udostępnione w adresie, bez
+    // dopisywania parametrów do zwykłego wejścia na stronę.
+    const params = new URLSearchParams(location.search);
+    if (fields.some(el => params.has(el.name))) syncUrl(form);
+  }
 }
 function bindSheetActions(sheet){
   const btnPrint = sheet.querySelector('[data-print]');
