@@ -1205,3 +1205,11 @@ details > .board-wrap, details .board-wrap { width: 100%; }
   .full-price-scroll table.board td:first-child,.category-price-table td:first-child{white-space:normal;min-width:10rem}
   #szukaj-w-cenniku,#cennik-category,#cennik-unit{font-size:16px}
 }
+
+/* Calculator catalogue search: no hidden content until JavaScript is ready. */
+.calc-filter-wrap[hidden],.calc-index-group[hidden],[data-calc-card][hidden]{display:none!important}
+.calc-filter-actions{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+.calc-filter-actions select{flex:1 1 15rem;min-width:0;padding:.78rem;border:1px solid #B8CDC5;border-radius:12px;background:#fff;color:var(--ink);font:inherit}
+.calc-filter-actions button{padding:.78rem 1rem;border:1px solid #B8CDC5;border-radius:12px;background:#fff;color:var(--ink);font:inherit;cursor:pointer}
+.calc-filter-actions button:disabled{opacity:.5;cursor:default}
+.calc-filter-actions :focus-visible{outline:3px solid var(--signal-d);outline-offset:2px}
