@@ -1148,6 +1148,8 @@ function cityExampleTable(c, W_JSON, CITY_MAP) {
 
 export function calcPage({ c, cityOptions, W_JSON, CITY_MAP, sourceFlag }) {
   if (c.wlasnyWynik) return materialyPage({ c, sourceFlag });
+  const formHtml = c.fields(cityOptions);
+  const compareLevels = /<select\b[^>]*name="level"/.test(formHtml);
   return layout({
     title: c.title,
     description: c.desc,
@@ -1165,13 +1167,19 @@ export function calcPage({ c, cityOptions, W_JSON, CITY_MAP, sourceFlag }) {
   <div class="calc-grid" style="margin-top:1.5rem">
     <div class="panel">
       <h2>Parametry</h2>
-      <form id="calc">${c.fields(cityOptions)}</form>
+      <form id="calc">${formHtml}</form>
     </div>
     <div class="sticky-sheet">${estimateSheet({ title: c.h1, sub: '' })}
       ${c.manualBudget ? `<div class="panel" id="manual-budget" style="margin-top:1rem"><h2>${c.manualBudgetLabels?.title || "Budżet z zakupem urządzeń"}</h2><ul class="rows"><li><span>${c.manualBudgetLabels?.base || "Montaż i materiały instalacyjne"}</span><strong data-installation-total>—</strong></li><li><span>${c.manualBudgetLabels?.extra || "Zakup urządzeń (własna kwota)"}</span><strong data-equipment-total>—</strong></li></ul><div class="total" role="status" aria-live="polite"><span class="t-label">Łączny budżet</span><span class="t-val" data-combined-total>—</span></div><p class="section-note" data-equipment-note>${c.manualBudgetLabels?.note || "Zakup urządzeń nie jest wyceniany przez portal."}</p></div>` : ''}
     </div>
   </div>
 
+  ${compareLevels ? `<section class="calc-level-compare" id="level-comparison" hidden aria-labelledby="level-comparison-title">
+    <h2 id="level-comparison-title">Porównaj standardy cenowe</h2>
+    <p class="section-note">Ten sam zakres, ilości i miasto. Zmieniamy tylko współczynniki cenowe modelu; nie dobieramy innych produktów ani technologii. ${c.manualBudget ? 'Wpisane koszty własne są identyczne w każdym wariancie.' : ''}</p>
+    <div class="level-comparison-grid" data-level-cards></div>
+    <p class="guide-search-status" data-level-status role="status" aria-live="polite"></p>
+  </section>` : ''}
   ${cityExampleTable(c, W_JSON, CITY_MAP)}
 
   ${(c.kontekst || []).map(([t, p]) => `<h2 style="margin-top:2.2rem">${t}</h2><p class="section-note">${p}</p>`).join('')}
@@ -1206,6 +1214,8 @@ const CITIES = ${CITY_MAP};
 (function(){
   const f = document.getElementById('calc');
   const sheet = document.getElementById('sheet');
+  const comparison = document.getElementById('level-comparison');
+  if (comparison) bindLevelComparison(comparison, f);
   bindForm(f, () => {
     const v = readForm(f);
     const [coef, cityName] = CITIES[v.city];
@@ -1214,6 +1224,7 @@ const CITIES = ${CITY_MAP};
     const add = (id, qty) => L.push({ id, qty: Math.round(qty * 100) / 100, cm: 5 });
     ${c.logic}
     const est = estimate(W, L, coef, level.k);
+    if (comparison) drawLevelComparison(comparison, W, L, coef, level.id, ${c.manualBudget ? 'Math.max(0, v.equipment || 0)' : '0'}, cityName);
     drawEstimate(sheet, W, est, { perUnit: window.__area, unit: ${JSON.stringify(c.priceUnit || 'm²')}, extra: ${c.manualBudget ? 'Math.max(0, v.equipment || 0)' : '0'}, extraLabel: ${JSON.stringify(c.manualBudgetLabels?.extra || 'Zakup urządzeń (własna kwota)')} });
     ${c.manualBudget ? `const budget = document.getElementById('manual-budget');
     const equipment = Math.max(0, v.equipment || 0);
