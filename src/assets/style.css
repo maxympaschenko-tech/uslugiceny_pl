@@ -1308,3 +1308,5 @@ details > .board-wrap, details .board-wrap { width: 100%; }
 .saved-comparison-table{min-width:790px}.saved-comparison-table caption{text-align:left;padding:.7rem;font-size:.8rem;color:var(--ink-soft)}
 .saved-comparison-table th[scope=row]{text-align:left;min-width:220px;white-space:normal;font-weight:600}.saved-comparison-table th small{display:block;font-weight:400;font-size:.75rem;color:var(--ink-soft);margin-top:.25rem}.saved-comparison-table td{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}.saved-comparison-table td:last-child{font-weight:700}
 @media(max-width:540px){.saved-overview-controls button{width:100%}.saved-overview-controls select{flex:1}}
+
+.saved-overview-controls input[type=file]{max-width:100%}
