@@ -1341,6 +1341,8 @@ export function savedEstimatesPage() {
     <div class="saved-overview-controls">
       <label for="saved-view">Widok</label><select id="saved-view" data-saved-view><option value="cards">Karty</option><option value="table">Tabela porównawcza</option></select>
       <button type="button" data-saved-csv disabled>Pobierz porównanie CSV</button>
+      <button type="button" data-saved-import-trigger>Importuj kopię CSV</button>
+      <input type="file" data-saved-import-file accept=".csv,text/csv" hidden aria-label="Wybierz kopię kosztorysów CSV">
     </div>
     <div class="board-wrap saved-overview-table" data-saved-table hidden tabindex="0" role="region" aria-label="Porównanie zapisanych kosztorysów"></div>
     <div class="saved-overview-legend"><span class="saved-bar-labour">Robocizna</span><span class="saved-bar-material">Materiały</span><span class="saved-bar-extra">Koszty własne</span><span class="saved-bar-reserve">Rezerwa</span></div>
