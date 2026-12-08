@@ -5,7 +5,7 @@ import { calcScript } from '../src/templates.mjs';
 
 const W = { byId: Object.fromEntries(works.works.map(w => [w.id,w])), units: works.units, categories: works.categories, levels: works.levels };
 const cityOptions = cities.map(c => ({ v: c.slug, t: c.name }));
-const engine = new Function(calcScript + '\nreturn {estimate, F, estimateCsv, drawEstimate, bindSheetActions, printEstimateTable, budgetReserve, validSavedEstimate, storeSavedEstimate, readSavedEstimates, savedComparisonRows, savedOverviewCsv, savedOverviewTable, levelComparison, drawLevelComparison, bindLevelComparison};')();
+const engine = new Function(calcScript + '\nreturn {estimate, F, estimateCsv, drawEstimate, bindSheetActions, printEstimateTable, budgetReserve, validSavedEstimate, storeSavedEstimate, readSavedEstimates, savedComparisonRows, savedOverviewCsv, parseSavedOverviewCsv, savedOverviewTable, levelComparison, drawLevelComparison, bindLevelComparison};')();
 const attr = (html, key) => html.match(new RegExp('\\b' + key + '="([^"]*)"'))?.[1];
 function defaults(html) {
   const values = {};
@@ -145,3 +145,9 @@ if(!overviewCsv.startsWith('\uFEFF')||!overviewCsv.includes('"1925,00"')||!overv
 const overviewTable=engine.savedOverviewTable([{...sampleSaved,name:'<Parkiet>'},compareSaved[1]]);
 if(!overviewTable.includes('&lt;Parkiet&gt;')||!overviewTable.replace(/\s/g,'').includes('1925,00')||!overviewTable.includes('scope="row"')||!overviewTable.includes('Rezerwa'))throw Error('Tabela porównania');
 console.log('Porównanie zapisów OK: tabela, CSV, polskie liczby i bezpieczne pola.');
+
+const roundTrip=engine.parseSavedOverviewCsv(engine.savedOverviewCsv([sampleSaved,compareSaved[1]]));
+if(roundTrip.items.length!==2||roundTrip.items[0].total!==1925||roundTrip.items[1].total!==2125||roundTrip.items[0].reserve!==175)throw Error('CSV import round trip');
+for(const bad of ['','hello','"Kosztorys";"zły"','"broken']){let rejected=false;try{engine.parseSavedOverviewCsv(bad)}catch(e){rejected=true}if(!rejected)throw Error('Bad CSV accepted');}
+const foreign=engine.savedOverviewCsv([sampleSaved]).replace('https://uslugiceny.pl','https://evil.example');let rejected=false;try{engine.parseSavedOverviewCsv(foreign)}catch(e){rejected=true}if(!rejected)throw Error('Foreign URL accepted');
+console.log('Import CSV OK: round trip, Polish numbers, malformed files and host validation.');
