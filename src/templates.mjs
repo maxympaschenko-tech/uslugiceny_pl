@@ -686,6 +686,24 @@ function savedComparisonRows(items, sort = 'recent'){
   if(sort==='high') result.sort((a,b)=>b.total-a.total);
   return result;
 }
+function parseSavedOverviewCsv(text){
+ if(typeof text!=='string'||text.length>262144)throw Error('Plik jest zbyt duży.');
+ const src=text.replace(/^\\uFEFF/,'');const rows=[];let row=[],field='',quoted=false,closed=false;
+ for(let i=0;i<src.length;i++){const ch=src[i];if(quoted){if(ch==='"'){if(src[i+1]==='"'){field+='"';i++;}else{quoted=false;closed=true;}}else field+=ch;continue;}if(ch==='"'){if(field.length||closed)throw Error('Nieprawidłowy cudzysłów.');quoted=true;continue;}if(ch===';'){row.push(field);field='';closed=false;continue;}if(ch==='\\r'||ch==='\\n'){if(ch==='\\r'&&src[i+1]==='\\n')i++;row.push(field);field='';closed=false;if(row.some(v=>v!==''))rows.push(row);row=[];continue;}if(closed)throw Error('Tekst poza polem CSV.');field+=ch;}
+ if(quoted)throw Error('Niezamknięty cudzysłów.');if(field!==''||row.length){row.push(field);if(row.some(v=>v!==''))rows.push(row);}
+ const header=['Kosztorys','Miasto / opis','Parametry','Data zapisu','Baza cen','Robocizna (PLN)','Materiały (PLN)','Koszty własne (PLN)','Rezerwa (PLN)','Budżet (PLN)','Adres kosztorysu'];
+ if(!rows.length||rows[0].length!==header.length||header.some((v,i)=>rows[0][i]!==v))throw Error('Nieprawidłowy plik kopii UslugiCeny.pl.');
+ const amt=s=>{const v=String(s).replace(/[\\s\\u00a0\\u202f]/g,'').replace(',','.');if(!/^(?:\\d+\\.?\\d*|\\.\\d+)$/.test(v))return NaN;const n=Number(v);return Number.isFinite(n)&&n>=0&&n<=1e9?n:NaN;};
+ const items=[],seen=new Set();let skipped=0;
+ for(const row of rows.slice(1)){if(row.length!==11){skipped++;continue;}let [name,title,sub,date,updated,labour,material,extra,reserve,total,url]=row;
+ if(/^'[=+@-]/.test(name))name=name.slice(1);if(/^'[=+@-]/.test(title))title=title.slice(1);if(/^'[=+@-]/.test(sub))sub=sub.slice(1);
+ const origin='https://uslugiceny.pl';if(!url.startsWith(origin+'/')){skipped++;continue;}const href=url.slice(origin.length);const nums=[labour,material,extra,reserve,total].map(amt);const savedAt=/^\\d{4}-\\d{2}-\\d{2}$/.test(date)?date+'T12:00:00.000Z':'';
+ const item={href,name,title,sub,updated,savedAt,...Object.fromEntries(['labour','material','extra','reserve','total'].map((k,i)=>[k,nums[i]]))};
+ if(!validSavedEstimate(item)||seen.has(href)){skipped++;continue;}seen.add(href);items.push(item);}
+ if(!items.length)throw Error('Nie znaleziono poprawnych kosztorysów w pliku.');
+ return {items:items.slice(0,SAVED_ESTIMATE_LIMIT),skipped:skipped+Math.max(0,items.length-SAVED_ESTIMATE_LIMIT)};
+}
+
 function savedOverviewCsv(items){
   const cell=value=>{
     let s=String(value??'');
@@ -712,6 +730,8 @@ function bindSavedOverview(root){
   const status=root.querySelector('[data-saved-overview-status]');
   const table=root.querySelector('[data-saved-table]');
   const csvButton=root.querySelector('[data-saved-csv]');
+  const importButton=root.querySelector('[data-saved-import-trigger]');
+  const importInput=root.querySelector('[data-saved-import-file]');
   const view=root.querySelector('[data-saved-view]');
   let visibleItems=[];
   function displayMode(){
@@ -741,6 +761,12 @@ function bindSavedOverview(root){
   }
   sort.addEventListener('change',render);
   view.addEventListener('change',displayMode);
+  importButton.addEventListener('click',()=>importInput.click());
+  importInput.addEventListener('change',async()=>{
+    const file=importInput.files?.[0];if(!file)return;
+    try{if(file.size>262144)throw Error('Plik przekracza limit 256 KB.');const parsed=parseSavedOverviewCsv(await file.text());const current=readSavedEstimates(window.localStorage);const merged=parsed.items.slice().reverse().reduce((items,item)=>storeSavedEstimate(items,item),current);window.localStorage.setItem(SAVED_ESTIMATE_KEY,JSON.stringify(merged));sort.value='recent';render();status.textContent='Zaimportowano '+parsed.items.length+' kosztorysów. Pominięto: '+parsed.skipped+'.';}
+    catch(error){status.textContent=error?.message||'Nie udało się zaimportować pliku.';}finally{importInput.value='';}
+  });
   csvButton.addEventListener('click',()=>{
     if(!visibleItems.length)return;
     const url=URL.createObjectURL(new Blob([savedOverviewCsv(visibleItems)],{type:'text/csv;charset=utf-8'}));
