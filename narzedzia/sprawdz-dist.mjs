@@ -292,6 +292,8 @@ html('moje-kosztorysy/index.html', [
   ['data-saved-view','wyboru widoku'],
   ['data-saved-table','tabeli porównawczej'],
   ['data-saved-csv','eksportu porównania CSV'],
+  ['data-saved-import-trigger','przycisku importu kopii'],
+  ['data-saved-import-file','pola wyboru pliku CSV'],
   ['bindSavedOverview(', 'obsługi zapisów'],
 ]);
 html('kalkulatory/index.html', [['/moje-kosztorysy/','odnośnika do zapisanych kosztorysów']]);
